@@ -141,7 +141,6 @@ docs/               LangGraph diagram and the Hermes memory demo
 
 ## Current limits
 
-- **The Benchmark tab shows sample data.** The repeated-run benchmark is not built yet, so consistency between runs has not been measured.
 - **If an agent is offline, Demo Quiz shows a cached sample grade.** Those cards are marked `DEMO`; real grades are marked `LIVE`.
 - **Groq's free tier allows 8,000 tokens per minute for this model**, so Hermes grades one paper at a time.
 - **All test students are invented.** Do not grade real students without a human checking the result.
