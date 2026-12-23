@@ -1,0 +1,32 @@
+---
+config:
+  flowchart:
+    curve: linear
+---
+graph TD;
+	__start__([<p>__start__</p>]):::first
+	validate_input(validate_input)
+	reject(reject)
+	route_questions(route_questions)
+	grade_objective(grade_objective)
+	grade_essay(grade_essay)
+	validate_output(validate_output)
+	decide(decide)
+	finalize(finalize)
+	__end__([<p>__end__</p>]):::last
+	__start__ --> validate_input;
+	decide --> finalize;
+	grade_essay --> validate_output;
+	grade_objective -.-> decide;
+	grade_objective -.-> grade_essay;
+	route_questions -.-> grade_essay;
+	route_questions -.-> grade_objective;
+	validate_input -.-> reject;
+	validate_input -.-> route_questions;
+	validate_output -.-> decide;
+	validate_output -.-> grade_essay;
+	finalize --> __end__;
+	reject --> __end__;
+	classDef default fill:#f2f0ff,line-height:1.2
+	classDef first fill-opacity:0
+	classDef last fill:#bfb6fc

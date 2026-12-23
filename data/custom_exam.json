@@ -1,0 +1,74 @@
+{
+  "id": "custom",
+  "title": "Python Lists Quiz",
+  "course": "",
+  "total": 15,
+  "questions": [
+    {
+      "id": "q1",
+      "type": "mcq",
+      "text": "What is the output of the following code? a = [1, 2, 3]; b = a; b.append(4); print(a)",
+      "options": {
+        "A": "[1, 2, 3]",
+        "B": "[1, 2, 3, 4]",
+        "C": "[4]",
+        "D": "Error"
+      },
+      "correct": "B",
+      "points": 2
+    },
+    {
+      "id": "q2",
+      "type": "mcq",
+      "text": "Which expression creates a new list containing the elements of nums in reverse order without modifying nums?",
+      "options": {
+        "A": "nums.reverse()",
+        "B": "reversed(nums)",
+        "C": "nums[::-1]",
+        "D": "nums.sort(reverse=True)"
+      },
+      "correct": "C",
+      "points": 2
+    },
+    {
+      "id": "q3",
+      "type": "tf",
+      "text": "Python lists can only store elements of a single data type.",
+      "correct": false,
+      "points": 1
+    },
+    {
+      "id": "q4",
+      "type": "essay",
+      "text": "Explain the difference between shallow copy and deep copy when working with nested Python lists. Include a short code example that demonstrates how modifying a nested list affects a shallow copy but not a deep copy, and identify the standard library module used for deep copying.",
+      "rubric": [
+        {
+          "id": "c1",
+          "name": "Conceptual explanation",
+          "max": 4,
+          "guide": "Correctly distinguishes shallow copy (new outer list, shared nested references) from deep copy (fully independent recursive copy)."
+        },
+        {
+          "id": "c2",
+          "name": "Code example",
+          "max": 3,
+          "guide": "Provides working Python code with nested lists showing that a change to a nested element in a shallow copy affects the original, while a deep copy remains unchanged."
+        },
+        {
+          "id": "c3",
+          "name": "Module identification",
+          "max": 2,
+          "guide": "Names the copy module and deepcopy function."
+        },
+        {
+          "id": "c4",
+          "name": "Outcome reasoning",
+          "max": 1,
+          "guide": "Correctly states or explains the resulting output behavior."
+        }
+      ],
+      "points": 10,
+      "model_answer": "A shallow copy creates a new outer list but copies references to the same nested objects, so changes to nested elements are visible in both the original and the copy. A deep copy creates a completely independent duplicate, including all nested objects. Example:\nimport copy\norig = [[1, 2], [3, 4]]\nshallow = list(orig)\ndeep = copy.deepcopy(orig)\nshallow[0].append(5)\nprint(orig)   # [[1, 2, 5], [3, 4]]\nprint(deep)   # [[1, 2], [3, 4]]\nThe copy module provides deepcopy for this purpose."
+    }
+  ]
+}

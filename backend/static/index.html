@@ -1,0 +1,964 @@
+<!doctype html>
+<html lang="en" dir="ltr" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>GradeLab</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='%237c3aed'/><stop offset='1' stop-color='%230d9488'/></linearGradient></defs><rect width='64' height='64' rx='16' fill='url(%23g)'/><path d='M14 28l18-9 18 9-18 9z' fill='white'/><path d='M22 33v8c0 3 5 6 10 6s10-3 10-6v-8' stroke='white' stroke-width='4' fill='none'/></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.16"></script>
+  <script>
+    tailwind.config = { darkMode: ['class', '[data-theme="dark"]'], corePlugins: { preflight: true } };
+  </script>
+  <link rel="stylesheet" href="/static/styles.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+  <script defer src="/static/demo-data.js"></script>
+  <script defer src="/static/app.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.8/dist/cdn.min.js"></script>
+</head>
+
+<body x-data="app()" :class="{ 'demo-running': demo.running }">
+  <!-- shared SVG defs -->
+  <svg width="0" height="0" style="position:absolute">
+    <defs>
+      <linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#a78bfa" />
+        <stop offset="55%" stop-color="#38bdf8" />
+        <stop offset="100%" stop-color="#2dd4bf" />
+      </linearGradient>
+    </defs>
+  </svg>
+
+  <div class="aurora"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div></div>
+  <div class="gridlines"></div>
+  <div class="grain"></div>
+
+  <!-- ================= HEADER ================= -->
+  <header class="sticky top-0 z-40 px-4 sm:px-6 pt-4">
+    <div class="glass glass-strong mx-auto max-w-[1400px] flex items-center gap-3 px-4 py-2.5" style="border-radius:18px">
+      <a href="#" @click.prevent="go('arena')" class="flex items-center gap-2.5 shrink-0">
+        <div class="w-9 h-9 rounded-xl grid place-items-center text-white" style="background:linear-gradient(135deg,#7c3aed,#2563eb 50%,#0d9488);box-shadow:0 8px 20px -6px #7c3aed">
+          <i data-lucide="graduation-cap" class="w-5 h-5"></i>
+        </div>
+        <div class="leading-tight">
+          <div class="font-display font-bold text-[17px]">GradeLab</div>
+          <div class="text-[10.5px] muted hidden sm:block" x-text="t('tagline')"></div>
+        </div>
+      </a>
+
+      <nav class="hidden lg:flex items-center gap-0.5 mx-auto">
+        <template x-for="p in pages" :key="p.id">
+          <button class="nav-pill px-3.5 py-2 text-sm font-medium rounded-xl flex items-center gap-2" :class="{ active: tab === p.id }" @click="go(p.id)">
+            <i :data-lucide="p.icon" class="w-4 h-4"></i><span x-text="t(p.id)"></span>
+          </button>
+        </template>
+      </nav>
+
+      <div class="flex items-center gap-2 ms-auto lg:ms-0">
+        <div class="hidden md:flex items-center gap-3 px-3 py-1.5 rounded-xl border hairline text-xs">
+          <template x-for="tool in tools" :key="tool.id">
+            <span class="flex items-center gap-1.5" :title="tool.name + ': ' + health[tool.id]">
+              <span class="status-dot" :class="health[tool.id] === 'online' ? 'live' : (health[tool.id] === 'offline' ? 'down' : 'unknown')"></span>
+              <span class="font-medium" x-text="tool.short"></span>
+            </span>
+          </template>
+        </div>
+        <button class="btn !py-2 !px-3 hidden sm:inline-flex" @click="startDemo()" :disabled="demo.running" title="Plays the full demo automatically">
+          <i data-lucide="clapperboard" class="w-4 h-4"></i><span x-text="t('demoMode')"></span>
+        </button>
+        <button class="btn !p-2.5" @click="toggleLang()" :title="lang === 'en' ? 'العربية' : 'English'">
+          <span class="text-xs font-bold w-5 text-center" x-text="lang === 'en' ? 'ع' : 'EN'"></span>
+        </button>
+        <button class="btn !p-2.5" @click="toggleTheme()" title="Theme">
+          <span x-show="theme === 'dark'"><i data-lucide="sun" class="w-4 h-4"></i></span>
+          <span x-show="theme === 'light'" x-cloak><i data-lucide="moon" class="w-4 h-4"></i></span>
+        </button>
+        <button class="btn !p-2.5 lg:hidden" @click="mobileNav = !mobileNav"><i data-lucide="menu" class="w-4 h-4"></i></button>
+      </div>
+    </div>
+    <div class="lg:hidden glass glass-strong mx-auto max-w-[1400px] mt-2 p-2 grid grid-cols-5 gap-1" x-show="mobileNav" x-transition x-cloak style="border-radius:16px">
+      <template x-for="p in pages" :key="p.id">
+        <button class="nav-pill py-2 text-[11px] font-medium rounded-lg flex flex-col items-center gap-1" :class="{ active: tab === p.id }" @click="go(p.id); mobileNav=false">
+          <i :data-lucide="p.icon" class="w-4 h-4"></i><span x-text="t(p.id)"></span>
+        </button>
+      </template>
+    </div>
+  </header>
+
+  <main class="mx-auto max-w-[1400px] px-4 sm:px-6 pb-24">
+
+    <!-- ================= ARENA ================= -->
+    <section x-show="tab === 'arena'" class="page-enter" :key="'arena'">
+      <!-- Hero -->
+      <div class="hero pt-12 pb-10 grid lg:grid-cols-12 gap-8 items-end" style="transform-origin:50% 0">
+        <div class="lg:col-span-8">
+          <div class="chip mb-5 hero-in"><span class="dot" style="background:linear-gradient(90deg,#a78bfa,#2dd4bf)"></span><span x-text="t('eyebrow')"></span></div>
+          <h1 class="font-display font-bold text-[42px] sm:text-[64px] leading-[1.02] hero-in">
+            <span x-text="t('heroA')"></span><br /><span class="text-gradient" x-text="t('heroB')"></span>
+          </h1>
+          <p class="muted text-base sm:text-lg mt-5 max-w-2xl hero-in" x-text="t('heroSub')"></p>
+        </div>
+        <div class="lg:col-span-4 grid grid-cols-2 gap-3">
+          <template x-for="s in heroStats" :key="s.k">
+            <div class="glass p-4 hero-in" style="border-radius:18px">
+              <div class="font-display text-3xl font-bold" x-text="s.v"></div>
+              <div class="text-xs muted mt-1" x-text="t(s.k)"></div>
+            </div>
+          </template>
+        </div>
+      </div>
+
+      <!-- Quiz mode -->
+      <div class="grid sm:grid-cols-3 gap-3 mb-5">
+        <template x-for="m in modes" :key="m.id">
+          <button class="glass mode-tile p-4 text-start flex items-center gap-3.5 transition-all" :class="{ active: mode === m.id }" :style="'--mc:' + m.color" @click="setMode(m.id)">
+            <span class="w-11 h-11 rounded-xl grid place-items-center shrink-0 text-white" :style="'background:linear-gradient(135deg,' + m.color + ',' + m.color2 + ')'"><i :data-lucide="m.icon" class="w-5 h-5"></i></span>
+            <span class="min-w-0">
+              <span class="block font-display font-semibold" x-text="t(m.id)"></span>
+              <span class="block text-xs muted mt-0.5" x-text="t(m.id + 'Sub')"></span>
+            </span>
+          </button>
+        </template>
+      </div>
+
+      <!-- Inputs -->
+      <div class="grid lg:grid-cols-12 gap-5">
+        <!-- Quiz (left) -->
+        <div class="glass lg:col-span-5 p-5 sm:p-6">
+          <div class="flex items-start justify-between mb-4 gap-3">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <div class="w-8 h-8 rounded-lg grid place-items-center shrink-0" style="background:rgba(167,139,250,.15);color:#c4b5fd"><i data-lucide="file-text" class="w-4 h-4"></i></div>
+              <div class="min-w-0">
+                <h2 class="font-display font-semibold text-lg leading-tight" x-text="mode === 'demo' ? t('exam') : (mode === 'me' ? t('me') : t('ai'))"></h2>
+                <div class="text-xs muted truncate" x-text="mode === 'demo' ? exam.title : (custom.title || t('untitled'))"></div>
+              </div>
+            </div>
+            <span class="badge badge-ok shrink-0"><span x-text="mode === 'demo' ? exam.total : customTotal"></span>&nbsp;<span x-text="t('points')"></span></span>
+          </div>
+
+          <!-- DEMO: read-only quiz -->
+          <div x-show="mode === 'demo'">
+            <div class="flex flex-wrap gap-1.5 mb-4">
+              <template x-for="ty in ['mcq', 'tf', 'essay']" :key="ty">
+                <span class="chip"><span class="dot" :style="'background:' + typeColor(ty)"></span><span x-text="typeCount(ty) + ' × ' + t(ty)"></span></span>
+              </template>
+            </div>
+            <div class="space-y-2">
+              <template x-for="(q, qi) in exam.questions" :key="q.id">
+                <div class="rounded-2xl border hairline transition-all" :style="'background:var(--glass-hi);' + (openQ === q.id ? 'border-color:' + typeColor(q.type) + '66' : '')">
+                  <button class="w-full flex items-center gap-3 p-3 text-start" @click="openQ = openQ === q.id ? null : q.id">
+                    <span class="w-7 h-7 rounded-lg grid place-items-center text-[11px] font-bold text-white shrink-0" :style="'background:' + typeColor(q.type)" x-text="'Q' + (qi + 1)"></span>
+                    <span class="text-[13px] font-medium flex-1 min-w-0" :class="openQ === q.id ? '' : 'truncate'" x-text="q.text"></span>
+                    <span class="text-[10px] font-bold uppercase tracking-wider shrink-0" :style="'color:' + typeColor(q.type)" x-text="t(q.type)"></span>
+                    <span class="font-mono text-xs font-bold shrink-0 w-6 text-end" x-text="q.points"></span>
+                  </button>
+                  <div x-show="openQ === q.id" x-transition x-cloak class="px-3 pb-3 -mt-1 text-[13px]">
+                    <template x-if="q.type === 'mcq'">
+                      <div class="grid grid-cols-2 gap-1.5">
+                        <template x-for="k in Object.keys(q.options)" :key="k">
+                          <div class="rounded-lg px-2.5 py-1.5 border hairline flex items-center gap-2" :style="k === q.correct ? 'border-color:rgba(52,211,153,.55);background:rgba(52,211,153,.10)' : ''">
+                            <span class="font-mono font-bold" x-text="k"></span><span class="muted" x-text="q.options[k]"></span>
+                            <span class="ms-auto" style="color:#34d399" x-show="k === q.correct">✓</span>
+                          </div>
+                        </template>
+                      </div>
+                    </template>
+                    <template x-if="q.type === 'tf'">
+                      <div class="flex gap-1.5">
+                        <template x-for="v in ['True', 'False']" :key="v">
+                          <div class="rounded-lg px-3 py-1.5 border hairline font-semibold" :style="(v === 'True') === q.correct ? 'border-color:rgba(52,211,153,.55);background:rgba(52,211,153,.10);color:#6ee7b7' : ''" x-text="v"></div>
+                        </template>
+                      </div>
+                    </template>
+                    <template x-if="q.type === 'essay'">
+                      <div class="space-y-1.5">
+                        <template x-for="(c, ci) in q.rubric" :key="c.id">
+                          <div class="flex items-center gap-2"><span class="w-2 h-2 rounded-full shrink-0" :style="'background:' + critColor(ci)"></span><span class="flex-1" x-text="c.name"></span><span class="font-mono font-bold" x-text="c.max"></span></div>
+                        </template>
+                        <div class="text-xs muted pt-1.5 leading-relaxed"><span class="font-semibold" x-text="t('modelAnswer') + ': '"></span><span x-text="q.model_answer"></span></div>
+                      </div>
+                    </template>
+                  </div>
+                </div>
+              </template>
+            </div>
+            <button class="btn w-full justify-center mt-4" @click="editCopy()"><i data-lucide="copy" class="w-4 h-4"></i><span x-text="t('editCopy')"></span></button>
+          </div>
+
+          <!-- AI: generator form -->
+          <div x-show="mode === 'ai'" x-cloak class="mb-5">
+            <label class="text-xs font-semibold muted uppercase tracking-wider" x-text="t('topic')"></label>
+            <input class="field mt-1.5" x-model="gen.topic" :placeholder="t('topicPh')" @keydown.enter="generateQuiz()" />
+            <div class="grid grid-cols-2 gap-2 mt-3">
+              <div>
+                <label class="text-xs font-semibold muted uppercase tracking-wider" x-text="t('difficulty')"></label>
+                <select class="field mt-1.5 !py-2" x-model="gen.difficulty">
+                  <option value="easy" x-text="t('easy')"></option><option value="medium" x-text="t('medium')"></option><option value="hard" x-text="t('hard')"></option>
+                </select>
+              </div>
+              <div>
+                <label class="text-xs font-semibold muted uppercase tracking-wider" x-text="t('language')"></label>
+                <select class="field mt-1.5 !py-2" x-model="gen.language">
+                  <option value="English">English</option><option value="Arabic">العربية</option>
+                </select>
+              </div>
+            </div>
+            <div class="mt-3 space-y-2">
+              <template x-for="ty in ['mcq', 'tf', 'essay']" :key="ty">
+                <div class="flex items-center gap-3 rounded-2xl border hairline px-3 py-2" style="background:var(--glass-hi)">
+                  <span class="w-2.5 h-2.5 rounded-full shrink-0" :style="'background:' + typeColor(ty)"></span>
+                  <span class="text-sm font-semibold flex-1" x-text="t(ty)"></span>
+                  <div class="flex items-center gap-1">
+                    <button class="w-7 h-7 rounded-lg border hairline font-bold" @click="gen[ty] = Math.max(0, gen[ty] - 1)">−</button>
+                    <span class="font-mono font-bold w-6 text-center" x-text="gen[ty]"></span>
+                    <button class="w-7 h-7 rounded-lg border hairline font-bold" @click="gen[ty] = Math.min(10, gen[ty] + 1)">+</button>
+                  </div>
+                  <span class="text-xs muted">×</span>
+                  <input type="number" min="1" class="field !py-1 !px-2 !text-xs w-14 text-center" x-model.number="gen[ty + '_points']" />
+                  <span class="text-xs muted" x-text="t('pts')"></span>
+                </div>
+              </template>
+            </div>
+            <button class="btn btn-primary w-full justify-center mt-4 !py-3" @click="generateQuiz()" :disabled="gen.running">
+              <span x-show="!gen.running" class="inline-flex"><i data-lucide="wand-sparkles" class="w-4 h-4"></i></span>
+              <svg x-show="gen.running" x-cloak class="w-4 h-4 animate-spin" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-opacity=".3" stroke-width="3"/><path d="M21 12a9 9 0 0 0-9-9" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
+              <span x-text="gen.running ? t('generating') + ' ' + gen.seconds + 's' : t('generate')"></span>
+            </button>
+            <p class="text-xs muted text-center mt-2" x-text="t('generateHint')"></p>
+          </div>
+
+          <!-- ME / AI result: quiz editor -->
+          <div x-show="mode === 'me' || (mode === 'ai' && custom.questions.length && gen.done)" x-cloak>
+            <div x-show="mode === 'ai'" class="text-xs font-semibold muted uppercase tracking-wider mb-2 pt-4 border-t hairline" x-text="t('reviewGenerated')"></div>
+            <input class="field mb-3 !font-semibold" x-model="custom.title" :placeholder="t('quizTitlePh')" />
+            <div class="space-y-2.5">
+              <template x-for="(q, qi) in custom.questions" :key="q._key">
+                <div class="rounded-2xl border hairline p-3" :style="'background:var(--glass-hi);border-color:' + typeColor(q.type) + '40'">
+                  <div class="flex items-center gap-2 mb-2">
+                    <span class="w-7 h-7 rounded-lg grid place-items-center text-[11px] font-bold text-white shrink-0" :style="'background:' + typeColor(q.type)" x-text="'Q' + (qi + 1)"></span>
+                    <select class="field !py-1 !px-2 !text-xs !w-auto" x-model="q.type" @change="retype(q)">
+                      <option value="mcq" x-text="t('mcq')"></option><option value="tf" x-text="t('tf')"></option><option value="essay" x-text="t('essay')"></option>
+                    </select>
+                    <template x-if="q.type !== 'essay'">
+                      <span class="flex items-center gap-1"><input type="number" min="1" class="field !py-1 !px-2 !text-xs w-14 text-center" x-model.number="q.points" /><span class="text-xs muted" x-text="t('pts')"></span></span>
+                    </template>
+                    <template x-if="q.type === 'essay'">
+                      <span class="text-xs muted font-mono" x-text="'= ' + q.rubric.reduce((s, c) => s + Number(c.max || 0), 0) + ' ' + t('pts')"></span>
+                    </template>
+                    <span class="ms-auto flex items-center gap-0.5">
+                      <button class="w-7 h-7 rounded-lg muted hover:text-white" @click="moveQ(qi, -1)" :disabled="qi === 0" title="Up">↑</button>
+                      <button class="w-7 h-7 rounded-lg muted hover:text-white" @click="moveQ(qi, 1)" :disabled="qi === custom.questions.length - 1" title="Down">↓</button>
+                      <button class="w-7 h-7 rounded-lg muted hover:text-rose-400" @click="removeQ(qi)" title="Delete">✕</button>
+                    </span>
+                  </div>
+                  <textarea class="field !text-[13px] !py-2" rows="2" x-model="q.text" :placeholder="t('questionPh')" :dir="isArabic(q.text) ? 'rtl' : 'ltr'"></textarea>
+
+                  <template x-if="q.type === 'mcq'">
+                    <div class="mt-2 space-y-1.5">
+                      <template x-for="k in Object.keys(q.options)" :key="k">
+                        <div class="flex items-center gap-2">
+                          <button class="w-7 h-7 rounded-lg border hairline font-mono text-xs font-bold shrink-0 transition" :style="q.correct === k ? 'background:#34d399;border-color:#34d399;color:#06281c' : ''" @click="q.correct = k" :title="t('markCorrect')" x-text="k"></button>
+                          <input class="field !py-1.5 !px-2.5 !text-xs !rounded-lg" x-model="q.options[k]" :placeholder="t('optionPh') + ' ' + k" />
+                        </div>
+                      </template>
+                      <div class="text-[11px] muted" x-text="t('clickLetter')"></div>
+                    </div>
+                  </template>
+
+                  <template x-if="q.type === 'tf'">
+                    <div class="mt-2 flex items-center gap-1.5">
+                      <span class="text-xs muted me-1" x-text="t('correctAnswer')"></span>
+                      <template x-for="v in [true, false]" :key="String(v)">
+                        <button class="px-3 py-1.5 rounded-lg border hairline text-xs font-bold transition" :style="q.correct === v ? 'background:#34d399;border-color:#34d399;color:#06281c' : ''" @click="q.correct = v" x-text="v ? 'True' : 'False'"></button>
+                      </template>
+                    </div>
+                  </template>
+
+                  <template x-if="q.type === 'essay'">
+                    <div class="mt-2 space-y-1.5">
+                      <div class="text-[11px] font-semibold muted uppercase tracking-wider" x-text="t('rubric')"></div>
+                      <template x-for="(c, ci) in q.rubric" :key="ci">
+                        <div class="rounded-xl border hairline p-2">
+                          <div class="flex items-center gap-2">
+                            <span class="w-2 h-2 rounded-full shrink-0" :style="'background:' + critColor(ci)"></span>
+                            <input class="bg-transparent outline-none text-xs font-semibold flex-1 min-w-0" x-model="c.name" :placeholder="t('criterionPh')" />
+                            <input type="number" min="1" class="field !py-1 !px-1.5 !text-xs w-12 text-center" x-model.number="c.max" />
+                            <button class="muted hover:text-rose-400 text-xs w-5" @click="q.rubric.splice(ci, 1)" x-show="q.rubric.length > 1">✕</button>
+                          </div>
+                          <input class="bg-transparent outline-none text-[11px] muted w-full mt-1 ps-4" x-model="c.guide" :placeholder="t('guidePh')" />
+                        </div>
+                      </template>
+                      <button class="text-xs font-semibold" style="color:#fbbf24" @click="q.rubric.push({ name: '', max: 2, guide: '' })" x-text="'+ ' + t('addCriterion')"></button>
+                      <textarea class="field !text-xs !py-2" rows="2" x-model="q.model_answer" :placeholder="t('modelAnswerPh')"></textarea>
+                    </div>
+                  </template>
+                </div>
+              </template>
+            </div>
+            <div class="grid grid-cols-3 gap-2 mt-3">
+              <template x-for="ty in ['mcq', 'tf', 'essay']" :key="ty">
+                <button class="btn !px-2 justify-center !text-xs" :style="'border-color:' + typeColor(ty) + '55'" @click="addQuestion(ty)"><span :style="'color:' + typeColor(ty)">+</span><span x-text="t(ty)"></span></button>
+              </template>
+            </div>
+            <button class="btn btn-primary w-full justify-center mt-3" @click="saveCustom()"><i data-lucide="save" class="w-4 h-4"></i><span x-text="t('saveQuiz') + ' · ' + customTotal + ' ' + t('pts')"></span></button>
+          </div>
+        </div>
+
+        <!-- Student submission (right) -->
+        <div class="glass lg:col-span-7 p-5 sm:p-6 flex flex-col">
+          <div class="flex items-center justify-between mb-4 gap-3 flex-wrap">
+            <div class="flex items-center gap-2.5">
+              <div class="w-8 h-8 rounded-lg grid place-items-center" style="background:rgba(45,212,191,.15);color:#5eead4"><i data-lucide="pen-line" class="w-4 h-4"></i></div>
+              <h2 class="font-display font-semibold text-lg" x-text="t('submission')"></h2>
+            </div>
+            <div class="flex items-center gap-2 rounded-xl border hairline px-3 py-1.5" style="background:var(--glass-hi)">
+              <i data-lucide="user-round" class="w-4 h-4 muted"></i>
+              <input class="bg-transparent outline-none text-sm font-semibold w-40" x-model="student" :placeholder="t('studentName')" />
+            </div>
+          </div>
+
+          <div class="flex flex-wrap gap-1.5 mb-4" x-show="mode === 'demo'">
+            <template x-for="c in cases" :key="c.id">
+              <button class="chip" :class="{ on: activeCase === c.id }" @click="loadCase(c.id)">
+                <span class="dot" :style="'background:' + (c.kind === 'normal' ? '#34d399' : '#fb7185')"></span>
+                <span x-text="c.label"></span>
+              </button>
+            </template>
+          </div>
+          <div class="flex items-center justify-between gap-2 mb-4 text-xs muted" x-show="mode !== 'demo'" x-cloak>
+            <span x-text="exam.questions.length ? t('sheetFor') + ' “' + exam.title + '”' : t('saveFirst')"></span>
+            <button class="chip" @click="answers = {}; student = ''" x-show="exam.questions.length"><span x-text="t('clearSheet')"></span></button>
+          </div>
+
+          <div class="grid sm:grid-cols-2 gap-2.5">
+            <template x-for="q in objectiveQuestions" :key="q.id">
+              <div class="rounded-2xl border hairline p-3" style="background:var(--glass-hi)">
+                <div class="flex items-center gap-2 mb-2">
+                  <span class="text-[11px] font-bold px-1.5 py-0.5 rounded-md text-white shrink-0" :style="'background:' + typeColor(q.type)" x-text="'Q' + qNumber(q)"></span>
+                  <span class="text-xs muted truncate flex-1" :title="q.text" x-text="q.text"></span>
+                  <span class="text-[10px] muted font-mono shrink-0" x-text="q.points + ' ' + t('pts')"></span>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <template x-for="opt in (q.type === 'mcq' ? Object.keys(q.options) : ['True', 'False'])" :key="opt">
+                    <button class="h-8 rounded-lg border hairline text-xs font-bold transition shrink-0" :class="q.type === 'mcq' ? 'w-8' : 'px-2.5'"
+                            :style="isPicked(q, opt) ? 'background:' + typeColor(q.type) + ';border-color:' + typeColor(q.type) + ';color:white' : ''"
+                            :title="q.type === 'mcq' ? q.options[opt] : ''"
+                            @click="answers[q.id] = opt; activeCase = null" x-text="opt"></button>
+                  </template>
+                  <input class="field !py-1.5 !px-2.5 !text-xs !rounded-lg flex-1 min-w-0" :dir="isArabic(answers[q.id]) ? 'rtl' : 'ltr'" x-model="answers[q.id]" @input="activeCase = null" :placeholder="t('orType')" />
+                </div>
+              </div>
+            </template>
+          </div>
+
+          <template x-for="q in essayQuestions" :key="q.id">
+            <div class="mt-3 flex-1 flex flex-col">
+              <div class="flex items-center gap-2 mb-1.5">
+                <span class="text-[11px] font-bold px-1.5 py-0.5 rounded-md text-white shrink-0" :style="'background:' + typeColor('essay')" x-text="'Q' + qNumber(q)"></span>
+                <span class="text-xs muted truncate flex-1" :title="q.text" x-text="q.text"></span>
+                <span class="text-xs muted font-mono shrink-0"><span x-text="words(answers[q.id])"></span> <span x-text="t('words')"></span> · <span x-text="q.points + ' ' + t('pts')"></span></span>
+              </div>
+              <textarea class="field flex-1 !text-[14.5px]" :class="essayQuestions.length > 1 ? 'min-h-[110px]' : 'min-h-[150px]'" :dir="isArabic(answers[q.id]) ? 'rtl' : 'ltr'" x-model="answers[q.id]"
+                        @keydown.ctrl.enter.prevent="gradeAll()" @input="activeCase = null" :placeholder="t('answerPlaceholder')"></textarea>
+            </div>
+          </template>
+
+          <div class="mt-4 flex items-center gap-3 flex-wrap">
+            <div class="flex items-center gap-1.5">
+              <template x-for="tool in tools" :key="tool.id">
+                <button class="chip" :class="{ on: enabled[tool.id] }" @click="enabled[tool.id] = !enabled[tool.id]" :style="enabled[tool.id] ? 'border-color:' + tool.color + '80;background:' + tool.color + '20' : ''">
+                  <span class="dot" :style="'background:' + tool.color"></span><span x-text="tool.short"></span>
+                </button>
+              </template>
+            </div>
+            <button class="btn btn-primary ms-auto !px-6 !py-3 text-[15px]" @click="gradeAll()" :disabled="anyRunning || !anyEnabled || !exam.questions.length">
+              <span x-show="!anyRunning" class="inline-flex"><i data-lucide="sparkles" class="w-4 h-4"></i></span>
+              <svg x-show="anyRunning" x-cloak class="w-4 h-4 animate-spin" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-opacity=".3" stroke-width="3"/><path d="M21 12a9 9 0 0 0-9-9" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
+              <span x-text="anyRunning ? t('grading') : t('gradeAll')"></span>
+              <span class="kbd hidden sm:inline">Ctrl ↵</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Race header -->
+      <div class="flex items-end justify-between mt-12 mb-4 gap-4 flex-wrap">
+        <div>
+          <h2 class="font-display font-bold text-2xl sm:text-3xl" x-text="t('raceTitle')"></h2>
+          <p class="muted text-sm mt-1" x-text="t('raceSub')"></p>
+        </div>
+        <span class="badge badge-warn" x-show="usedDemoData" x-cloak><i data-lucide="flask-conical" class="w-3 h-3"></i><span x-text="t('demoData')"></span></span>
+      </div>
+
+      <!-- Grader cards -->
+      <div class="grid md:grid-cols-3 gap-5">
+        <template x-for="tool in tools" :key="tool.id">
+          <div class="glass tool-card p-5 flex flex-col" :class="[tool.cls, 'tc-' + tool.id, runs[tool.id].state === 'running' ? 'running' : '']">
+            <div class="scan"></div>
+            <!-- head -->
+            <div class="flex items-start gap-3 relative">
+              <div class="tool-icon"><i :data-lucide="tool.icon" class="w-5 h-5"></i></div>
+              <div class="flex-1 min-w-0">
+                <div class="font-display font-bold text-lg leading-tight" x-text="tool.name"></div>
+                <div class="text-xs muted" x-text="t(tool.kindKey)"></div>
+              </div>
+              <div class="text-end">
+                <div class="font-mono text-lg font-semibold tabular-nums" :class="runs[tool.id].state === 'running' ? 'tool-accent' : ''" x-text="fmtTime(runs[tool.id].elapsed)"></div>
+                <div class="text-[10px] muted uppercase tracking-wider" x-text="t('latency')"></div>
+              </div>
+            </div>
+
+            <!-- pipeline -->
+            <div class="pipe mt-4 relative">
+              <template x-for="(n, i) in runs[tool.id].nodes" :key="i">
+                <div class="contents">
+                  <span class="link" x-show="i > 0" :class="{ done: n.state === 'done' || n.state === 'active' }"></span>
+                  <span class="node" :class="n.state" x-text="n.name"></span>
+                </div>
+              </template>
+            </div>
+
+            <!-- body -->
+            <div class="mt-5 flex-1 relative">
+              <!-- idle -->
+              <div x-show="runs[tool.id].state === 'idle'" class="h-full min-h-[260px] grid place-items-center text-center">
+                <div>
+                  <div class="w-14 h-14 rounded-2xl mx-auto grid place-items-center border hairline mb-3 tool-accent" style="background:var(--glass-hi)"><i data-lucide="hourglass" class="w-6 h-6"></i></div>
+                  <div class="text-sm muted" x-text="t('idle')"></div>
+                </div>
+              </div>
+              <!-- running -->
+              <div x-show="runs[tool.id].state === 'running'" x-cloak class="space-y-3 min-h-[260px]">
+                <div class="flex items-center gap-4">
+                  <div class="skeleton w-[120px] h-[120px] !rounded-full"></div>
+                  <div class="flex-1 space-y-2"><div class="skeleton h-4 w-3/4"></div><div class="skeleton h-3 w-1/2"></div></div>
+                </div>
+                <div class="skeleton h-3 w-full"></div><div class="skeleton h-3 w-11/12"></div><div class="skeleton h-3 w-4/5"></div>
+                <div class="text-xs tool-accent font-medium flex items-center gap-2 pt-1">
+                  <svg class="w-3.5 h-3.5 animate-spin" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-opacity=".3" stroke-width="3"/><path d="M21 12a9 9 0 0 0-9-9" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
+                  <span x-text="runs[tool.id].stepLabel"></span>
+                </div>
+              </div>
+              <!-- error -->
+              <div x-show="runs[tool.id].state === 'error'" x-cloak class="min-h-[260px] grid place-items-center text-center">
+                <div>
+                  <div class="w-14 h-14 rounded-2xl mx-auto grid place-items-center mb-3" style="background:rgba(251,113,133,.12);color:#fb7185"><i data-lucide="plug-zap" class="w-6 h-6"></i></div>
+                  <div class="text-sm font-semibold" x-text="t('toolError')"></div>
+                  <div class="text-xs muted mt-1 max-w-[240px] mx-auto break-words" x-text="runs[tool.id].error"></div>
+                </div>
+              </div>
+              <!-- done -->
+              <template x-if="runs[tool.id].state === 'done' && runs[tool.id].result">
+                <div class="result-in">
+                  <div class="flex items-center gap-4">
+                    <div class="relative w-[120px] h-[120px] shrink-0">
+                      <svg class="score-ring w-full h-full" viewBox="0 0 120 120">
+                        <circle class="track" cx="60" cy="60" r="52" stroke-width="10" fill="none" />
+                        <circle class="value" cx="60" cy="60" r="52" stroke-width="10" fill="none" stroke-dasharray="326.73" :stroke-dashoffset="ringOffset(tool.id)" />
+                      </svg>
+                      <div class="absolute inset-0 grid place-items-center text-center">
+                        <div>
+                          <div class="font-display text-[34px] font-bold leading-none tabular-nums" x-text="runs[tool.id].shown"></div>
+                          <div class="text-[11px] muted mt-0.5">/ <span x-text="runs[tool.id].result.max"></span></div>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="flex-1 min-w-0 space-y-1.5">
+                      <div class="flex flex-wrap gap-1.5">
+                        <span class="badge" :class="verdictClass(runs[tool.id].result)" x-text="verdictText(runs[tool.id].result)"></span>
+                        <span class="badge badge-warn" x-show="runs[tool.id].result.demo" title="Cached demo result, not a live grade">DEMO</span>
+                        <span class="badge badge-ok" x-show="!runs[tool.id].result.demo" title="Graded live by this agent">● LIVE</span>
+                        <span class="badge badge-gold" x-show="isFastest(tool.id)"><i data-lucide="zap" class="w-3 h-3"></i><span x-text="t('fastest')"></span></span>
+                        <span class="badge badge-warn" x-show="runs[tool.id].result.needs_human_review"><i data-lucide="eye" class="w-3 h-3"></i><span x-text="t('review')"></span></span>
+                      </div>
+                      <div class="text-[11px] muted uppercase tracking-wider pt-1" x-text="t('confidence')"></div>
+                      <div class="bar"><span :style="'width:' + (runs[tool.id].animated ? Math.round((runs[tool.id].result.confidence || 0) * 100) : 0) + '%'"></span></div>
+                      <div class="text-xs font-mono muted" x-text="Math.round((runs[tool.id].result.confidence || 0) * 100) + '%'"></div>
+                    </div>
+                  </div>
+
+                  <div class="mt-5" x-show="runs[tool.id].result.status === 'graded'">
+                    <div class="flex items-center justify-between text-[11px] muted uppercase tracking-wider font-semibold mb-2">
+                      <span x-text="t('perQuestion')"></span>
+                      <span class="normal-case tracking-normal font-mono" x-text="t('objective') + ' ' + partScore(tool.id, false) + ' · ' + t('essay') + ' ' + partScore(tool.id, true)"></span>
+                    </div>
+                    <div class="space-y-1.5">
+                      <template x-for="(q, qi) in runs[tool.id].result.questions" :key="q.id">
+                        <div class="rounded-xl border hairline px-2.5 py-2" :style="'background:var(--glass-hi);' + (q.score === q.points ? '' : (q.score === 0 ? 'border-color:rgba(251,113,133,.35)' : 'border-color:rgba(251,191,36,.35)'))">
+                          <div class="flex items-center gap-2 text-[12.5px]">
+                            <span class="text-[10.5px] font-bold w-7 h-5 rounded grid place-items-center text-white shrink-0" :style="'background:' + typeColor(q.type)" x-text="'Q' + (qi + 1)"></span>
+                            <span class="flex-1 min-w-0 truncate" :dir="isArabic(q.answer) ? 'rtl' : 'ltr'" x-text="answerLine(q)"></span>
+                            <span class="text-[10px] font-bold px-1.5 py-0.5 rounded-md shrink-0" :title="q.method === 'llm' ? t('methodLlmTip') : t('methodRuleTip')"
+                                  :style="q.method === 'llm' ? 'background:rgba(167,139,250,.16);color:#c4b5fd' : 'background:rgba(148,163,184,.14);color:var(--muted)'"
+                                  x-text="q.method === 'llm' ? '🧠 AI' : '⚡ ' + t('rule')"></span>
+                            <span class="font-mono font-semibold shrink-0 w-11 text-end" :style="'color:' + (q.score === q.points ? '#34d399' : (q.score === 0 ? '#fb7185' : '#fbbf24'))" x-text="q.score + '/' + q.points"></span>
+                          </div>
+                          <template x-if="q.type === 'essay' && q.criteria">
+                            <div class="mt-2 space-y-1.5 ps-9">
+                              <template x-for="(c, ci) in q.criteria" :key="ci">
+                                <div>
+                                  <div class="flex items-center justify-between text-[11.5px] mb-0.5"><span class="muted truncate" x-text="c.name"></span><span class="font-mono" x-text="c.score + '/' + c.max"></span></div>
+                                  <div class="bar !h-1.5"><span :style="'width:' + (runs[tool.id].animated ? (c.score / c.max * 100) : 0) + '%; transition-delay:' + (ci * 140) + 'ms'"></span></div>
+                                </div>
+                              </template>
+                            </div>
+                          </template>
+                        </div>
+                      </template>
+                    </div>
+                  </div>
+
+                  <div class="mt-5 rounded-2xl p-3.5 text-[13.5px] leading-relaxed border hairline" style="background:var(--glass-hi)" :dir="isArabic(runs[tool.id].result.feedback) ? 'rtl' : 'auto'">
+                    <div class="text-[10.5px] font-bold uppercase tracking-wider muted mb-1.5 flex items-center gap-1.5"><i data-lucide="message-square-quote" class="w-3 h-3"></i><span x-text="t('feedback')"></span></div>
+                    <span x-text="runs[tool.id].result.feedback"></span>
+                    <div class="mt-2 text-xs flex items-start gap-1.5" style="color:var(--warn)" x-show="runs[tool.id].result.review_reason">
+                      <i data-lucide="triangle-alert" class="w-3.5 h-3.5 shrink-0 mt-0.5"></i><span x-text="runs[tool.id].result.review_reason"></span>
+                    </div>
+                  </div>
+                </div>
+              </template>
+            </div>
+
+            <!-- footer -->
+            <div class="mt-4 pt-3 border-t hairline flex items-center justify-between text-xs muted" x-show="runs[tool.id].state === 'done'" x-cloak>
+              <span class="flex items-center gap-3">
+                <span class="flex items-center gap-1"><i data-lucide="repeat" class="w-3 h-3"></i><span x-text="(runs[tool.id].result?.retries || 0) + ' ' + t('retries')"></span></span>
+                <span class="flex items-center gap-1"><i data-lucide="cpu" class="w-3 h-3"></i><span x-text="runs[tool.id].result?.model || '—'"></span></span>
+              </span>
+              <button class="font-semibold flex items-center gap-1 hover:text-white transition" @click="runs[tool.id].showJson = !runs[tool.id].showJson"><i data-lucide="braces" class="w-3.5 h-3.5"></i>JSON</button>
+            </div>
+            <pre class="json mt-3 font-mono" x-show="runs[tool.id].showJson" x-transition x-cloak x-html="prettyJson(runs[tool.id].result)"></pre>
+          </div>
+        </template>
+      </div>
+
+      <!-- Consensus + evidence -->
+      <div class="grid lg:grid-cols-12 gap-5 mt-5" x-show="doneCount > 0" x-cloak x-transition>
+        <div class="glass lg:col-span-4 p-6">
+          <div class="flex items-center gap-2.5 mb-5">
+            <div class="w-8 h-8 rounded-lg grid place-items-center" style="background:rgba(251,191,36,.14);color:#fcd34d"><i data-lucide="scale" class="w-4 h-4"></i></div>
+            <h3 class="font-display font-semibold text-lg" x-text="t('consensus')"></h3>
+          </div>
+          <div class="grid grid-cols-3 gap-2 text-center">
+            <template x-for="tool in tools" :key="tool.id">
+              <div class="rounded-xl p-3 border hairline" style="background:var(--glass-hi)">
+                <div class="font-display text-2xl font-bold" :style="'color:' + tool.color" x-text="runs[tool.id].result ? runs[tool.id].result.total : '–'"></div>
+                <div class="text-[11px] muted" x-text="tool.short"></div>
+              </div>
+            </template>
+          </div>
+          <div class="mt-6">
+            <div class="flex justify-between text-xs muted mb-2"><span x-text="t('agree')"></span><span x-text="t('disagree')"></span></div>
+            <div class="meter"><div class="needle" :style="'left:' + spreadPct + '%'"></div></div>
+            <div class="mt-4 flex items-baseline justify-between">
+              <span class="text-sm muted" x-text="t('spread')"></span>
+              <span class="font-display text-xl font-bold" x-text="spread.toFixed(1) + ' ' + t('pts')"></span>
+            </div>
+            <div class="flex items-baseline justify-between mt-1">
+              <span class="text-sm muted" x-text="t('average')"></span>
+              <span class="font-display text-xl font-bold" x-text="avgScore"></span>
+            </div>
+            <div class="mt-4 text-sm rounded-xl p-3" :class="spread <= 1 ? 'badge-ok' : (spread <= 2.5 ? 'badge-warn' : 'badge-bad')" style="border-radius:14px;font-weight:600" x-text="spread <= 1 ? t('verdictAgree') : (spread <= 2.5 ? t('verdictClose') : t('verdictSplit'))"></div>
+          </div>
+        </div>
+
+        <div class="glass lg:col-span-8 p-6">
+          <div class="flex items-center justify-between gap-3 flex-wrap mb-4">
+            <div class="flex items-center gap-2.5">
+              <div class="w-8 h-8 rounded-lg grid place-items-center" style="background:rgba(52,211,153,.14);color:#6ee7b7"><i data-lucide="highlighter" class="w-4 h-4"></i></div>
+              <div>
+                <h3 class="font-display font-semibold text-lg leading-tight" x-text="t('evidence')"></h3>
+                <div class="text-xs muted" x-text="t('evidenceSub')"></div>
+              </div>
+            </div>
+            <div class="flex gap-1 p-1 rounded-xl border hairline">
+              <template x-for="tool in tools" :key="tool.id">
+                <button class="px-3 py-1.5 text-xs font-semibold rounded-lg transition" :disabled="!runs[tool.id].result"
+                        :style="evidenceTool === tool.id ? 'background:' + tool.color + '26;color:' + tool.color : ''"
+                        :class="evidenceTool === tool.id ? '' : 'muted'" @click="evidenceTool = tool.id" x-text="tool.short"></button>
+              </template>
+            </div>
+          </div>
+          <div class="text-[15.5px] leading-[2] rounded-2xl p-5 border hairline" style="background:rgba(0,0,0,.18)" :dir="isArabic(gradedAnswer) ? 'rtl' : 'ltr'" x-html="highlighted"></div>
+          <div class="mt-4 flex flex-wrap gap-2">
+            <template x-for="(c, ci) in essayCriteria(evidenceTool)" :key="ci">
+              <span class="chip" :style="c.score === 0 ? 'border-color:rgba(251,113,133,.5);color:#fb7185' : ''">
+                <span class="dot" :style="'background:' + critColor(ci)"></span>
+                <span x-text="c.name"></span><span class="font-mono" x-text="c.score + '/' + c.max"></span>
+                <span x-show="c.score === 0" class="inline-flex"><i data-lucide="circle-x" class="w-3.5 h-3.5"></i></span>
+              </span>
+            </template>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= GRADEBOOK ================= -->
+    <section x-show="tab === 'gradebook'" x-cloak class="page-enter pt-10">
+      <div class="flex items-end justify-between gap-4 flex-wrap mb-6">
+        <div>
+          <h1 class="font-display font-bold text-4xl" x-text="t('gradebook')"></h1>
+          <p class="muted mt-2 max-w-2xl" x-text="t('gradebookSub')"></p>
+        </div>
+        <div class="flex items-center gap-2 flex-wrap">
+          <div class="flex gap-1 p-1 rounded-xl border hairline glass !rounded-xl">
+            <template x-for="tool in tools" :key="tool.id">
+              <button class="px-3 py-1.5 text-xs font-semibold rounded-lg transition" :style="book.tool === tool.id ? 'background:' + tool.color + '26;color:' + tool.color : ''" :class="book.tool === tool.id ? '' : 'muted'" @click="book.tool = tool.id" x-text="tool.short"></button>
+            </template>
+          </div>
+          <label class="btn cursor-pointer"><i data-lucide="upload" class="w-4 h-4"></i><span x-text="t('uploadCsv')"></span><input type="file" accept=".csv" class="hidden" @change="uploadCsv($event)" /></label>
+          <button class="btn" @click="loadSampleClass()"><i data-lucide="users" class="w-4 h-4"></i><span x-text="t('sampleClass')"></span></button>
+          <button class="btn btn-primary" @click="gradeBook()" :disabled="book.running || !book.rows.length"><i data-lucide="play" class="w-4 h-4"></i><span x-text="book.running ? t('grading') : t('gradeAllStudents')"></span></button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-5">
+        <template x-for="k in bookStats" :key="k.k">
+          <div class="glass p-5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs muted uppercase tracking-wider font-semibold" x-text="t(k.k)"></span>
+              <i :data-lucide="k.icon" class="w-4 h-4 muted"></i>
+            </div>
+            <div class="font-display text-3xl font-bold mt-2" x-text="k.v"></div>
+          </div>
+        </template>
+      </div>
+
+      <div class="grid lg:grid-cols-12 gap-5">
+        <div class="glass lg:col-span-8 p-2 sm:p-4 overflow-x-auto">
+          <div x-show="!book.rows.length" class="py-20 text-center">
+            <div class="w-16 h-16 rounded-2xl mx-auto grid place-items-center border hairline mb-4" style="background:var(--glass-hi)"><i data-lucide="table-2" class="w-7 h-7 muted"></i></div>
+            <div class="font-semibold" x-text="t('emptyBook')"></div>
+            <div class="text-sm muted mt-1">CSV: <span class="font-mono">student, q1, q2, q3, q4, q5, q6</span></div>
+          </div>
+          <table class="tbl" x-show="book.rows.length">
+            <thead><tr><th>#</th><th x-text="t('student')"></th><th x-text="t('answerCol')"></th><th x-text="t('score')"></th><th x-text="t('status')"></th></tr></thead>
+            <tbody>
+              <template x-for="(r, i) in book.rows" :key="r.id">
+                <tr class="book-row">
+                  <td class="muted font-mono text-xs" x-text="i + 1"></td>
+                  <td>
+                    <div class="flex items-center gap-2.5">
+                      <div class="w-8 h-8 rounded-full grid place-items-center text-[11px] font-bold text-white shrink-0" :style="'background:' + avatarColor(r.student)" x-text="initials(r.student)"></div>
+                      <span class="font-medium whitespace-nowrap" x-text="r.student"></span>
+                    </div>
+                  </td>
+                  <td class="max-w-[320px]"><div class="truncate muted text-[13px]" :dir="isArabic(r.answer) ? 'rtl' : 'ltr'" x-text="r.answer || '—'"></div></td>
+                  <td class="min-w-[150px]">
+                    <div x-show="r.state === 'done'" class="flex items-center gap-2">
+                      <div class="bar flex-1" :style="'--c:' + scoreColor(r.score, r.max) + ';--c2:' + scoreColor(r.score, r.max)"><span :style="'width:' + (r.score / r.max * 100) + '%'"></span></div>
+                      <span class="font-mono font-semibold text-sm w-12 text-end" x-text="r.score + '/' + r.max"></span>
+                    </div>
+                    <div x-show="r.state === 'running'" class="skeleton h-2.5 w-full"></div>
+                    <span x-show="r.state === 'queued'" class="text-xs muted" x-text="t('queued')"></span>
+                  </td>
+                  <td>
+                    <span x-show="r.state === 'done'" class="badge" :class="r.status === 'rejected_input' ? 'badge-bad' : (r.review ? 'badge-warn' : (r.score / r.max >= 0.5 ? 'badge-ok' : 'badge-bad'))"
+                          x-text="r.status === 'rejected_input' ? t('rejected') : (r.review ? t('review') : (r.score / r.max >= 0.5 ? t('pass') : t('fail')))"></span>
+                  </td>
+                </tr>
+              </template>
+            </tbody>
+          </table>
+        </div>
+        <div class="lg:col-span-4 space-y-5">
+          <div class="glass p-5">
+            <h3 class="font-display font-semibold mb-3" x-text="t('distribution')"></h3>
+            <div class="h-[220px]"><canvas id="histChart"></canvas></div>
+          </div>
+          <div class="glass p-5">
+            <h3 class="font-display font-semibold mb-2" x-text="t('export')"></h3>
+            <p class="text-sm muted mb-4" x-text="t('exportSub')"></p>
+            <button class="btn w-full justify-center" @click="exportCsv()" :disabled="!book.rows.some(r => r.state === 'done')"><i data-lucide="download" class="w-4 h-4"></i>gradebook.csv</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= BENCHMARK ================= -->
+    <section x-show="tab === 'benchmark'" x-cloak class="page-enter pt-10">
+      <div class="flex items-end justify-between gap-4 flex-wrap mb-6">
+        <div>
+          <h1 class="font-display font-bold text-4xl" x-text="t('benchmark')"></h1>
+          <p class="muted mt-2 max-w-2xl" x-text="t('benchSub')"></p>
+        </div>
+        <div class="flex items-center gap-3">
+          <span class="text-xs muted" x-show="bench.updated" x-text="t('lastRun') + ' ' + bench.updated"></span>
+          <button class="btn btn-primary" @click="runBenchmark()" :disabled="bench.running">
+            <i data-lucide="flask-conical" class="w-4 h-4"></i><span x-text="bench.running ? (t('running') + ' ' + bench.progress + '%') : t('runBench')"></span>
+          </button>
+        </div>
+      </div>
+      <div class="h-1.5 rounded-full overflow-hidden mb-6" style="background:var(--line)" x-show="bench.running" x-cloak>
+        <div class="h-full rounded-full transition-all duration-300" style="background:linear-gradient(90deg,#a78bfa,#38bdf8,#2dd4bf)" :style="'width:' + bench.progress + '%'"></div>
+      </div>
+
+      <!-- KPI per tool -->
+      <div class="grid md:grid-cols-3 gap-5">
+        <template x-for="tool in tools" :key="tool.id">
+          <div class="glass tool-card p-5" :class="tool.cls">
+            <div class="flex items-center gap-3 relative">
+              <div class="tool-icon"><i :data-lucide="tool.icon" class="w-5 h-5"></i></div>
+              <div class="font-display font-bold text-lg" x-text="tool.name"></div>
+              <span class="badge badge-gold ms-auto" x-show="benchWinner === tool.id"><i data-lucide="trophy" class="w-3 h-3"></i><span x-text="t('best')"></span></span>
+            </div>
+            <div class="grid grid-cols-2 gap-3 mt-5 relative">
+              <template x-for="m in metricDefs" :key="m.key">
+                <div class="rounded-xl p-3 border hairline" style="background:var(--glass-hi)">
+                  <div class="text-[10.5px] muted uppercase tracking-wider font-semibold" x-text="t(m.key)"></div>
+                  <div class="font-display text-xl font-bold mt-1" x-text="m.fmt(bench.metrics[tool.id]?.[m.key])"></div>
+                </div>
+              </template>
+            </div>
+          </div>
+        </template>
+      </div>
+
+      <div class="grid lg:grid-cols-12 gap-5 mt-5">
+        <div class="glass lg:col-span-5 p-5">
+          <h3 class="font-display font-semibold" x-text="t('radar')"></h3>
+          <p class="text-xs muted mb-3" x-text="t('radarSub')"></p>
+          <div class="h-[340px]"><canvas id="radarChart"></canvas></div>
+        </div>
+        <div class="glass lg:col-span-7 p-5 overflow-x-auto">
+          <h3 class="font-display font-semibold" x-text="t('heatmap')"></h3>
+          <p class="text-xs muted mb-4" x-text="t('heatmapSub')"></p>
+          <table class="w-full text-sm" style="border-spacing:6px;border-collapse:separate">
+            <thead><tr><th class="text-start text-xs muted font-semibold" x-text="t('case')"></th><th class="text-xs muted font-semibold" x-text="t('expected')"></th>
+              <template x-for="tool in tools" :key="tool.id"><th class="text-xs font-semibold" :style="'color:' + tool.color" x-text="tool.short"></th></template></tr></thead>
+            <tbody>
+              <template x-for="c in cases" :key="c.id">
+                <tr>
+                  <td class="whitespace-nowrap"><span class="dot inline-block w-2 h-2 rounded-full me-2" :style="'background:' + (c.kind === 'normal' ? '#34d399' : '#fb7185')"></span><span x-text="c.label"></span></td>
+                  <td class="text-center font-mono muted" x-text="c.expected.status === 'rejected_input' ? '⊘' : c.expected.score"></td>
+                  <template x-for="tool in tools" :key="tool.id">
+                    <td><div class="heat" :style="heatStyle(c, tool.id)" :title="heatTitle(c, tool.id)" x-text="heatText(c, tool.id)"></div></td>
+                  </template>
+                </tr>
+              </template>
+            </tbody>
+          </table>
+          <div class="flex items-center gap-4 mt-4 text-xs muted">
+            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded" style="background:rgba(52,211,153,.35)"></span><span x-text="t('withinTol')"></span></span>
+            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded" style="background:rgba(251,191,36,.35)"></span><span x-text="t('nearTol')"></span></span>
+            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded" style="background:rgba(251,113,133,.4)"></span><span x-text="t('outTol')"></span></span>
+            <span class="font-mono">± = σ over 3 runs</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid lg:grid-cols-2 gap-5 mt-5">
+        <div class="glass p-5">
+          <h3 class="font-display font-semibold mb-3" x-text="t('latencyChart')"></h3>
+          <div class="h-[260px]"><canvas id="latencyChart"></canvas></div>
+        </div>
+        <div class="glass p-5">
+          <h3 class="font-display font-semibold mb-3" x-text="t('consistencyChart')"></h3>
+          <div class="h-[260px]"><canvas id="consistencyChart"></canvas></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= ARCHITECTURE ================= -->
+    <section x-show="tab === 'architecture'" x-cloak class="page-enter pt-10">
+      <h1 class="font-display font-bold text-4xl" x-text="t('architecture')"></h1>
+      <p class="muted mt-2 mb-8 max-w-2xl" x-text="t('archSub')"></p>
+
+      <!-- System overview -->
+      <div class="glass p-6 mb-5 overflow-x-auto">
+        <h3 class="font-display font-semibold mb-4" x-text="t('systemView')"></h3>
+        <svg class="diagram w-full min-w-[760px]" viewBox="0 0 1000 300">
+          <defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#8f8da8"/></marker></defs>
+          <rect x="20" y="105" width="170" height="90" rx="16" fill="rgba(167,139,250,.10)" stroke="rgba(167,139,250,.5)"/>
+          <text x="105" y="143" text-anchor="middle" font-weight="700" font-size="15">GradeLab UI</text>
+          <text x="105" y="165" text-anchor="middle" class="sub" font-size="12">browser · this page</text>
+          <rect x="260" y="105" width="190" height="90" rx="16" fill="rgba(56,189,248,.10)" stroke="rgba(56,189,248,.5)"/>
+          <text x="355" y="143" text-anchor="middle" font-weight="700" font-size="15">FastAPI backend</text>
+          <text x="355" y="165" text-anchor="middle" class="sub" font-size="12">:8000 · /api/grade/*</text>
+          <path class="edge flow" d="M190 150 H258" marker-end="url(#arr)"/>
+          <rect x="530" y="20" width="230" height="70" rx="14" fill="rgba(167,139,250,.12)" stroke="#a78bfa"/>
+          <text x="645" y="50" text-anchor="middle" font-weight="700" font-size="14">LangGraph graph</text>
+          <text x="645" y="70" text-anchor="middle" class="sub" font-size="11.5">in-process · Python</text>
+          <rect x="530" y="115" width="230" height="70" rx="14" fill="rgba(255,122,102,.12)" stroke="#ff7a66"/>
+          <text x="645" y="145" text-anchor="middle" font-weight="700" font-size="14">n8n workflow</text>
+          <text x="645" y="165" text-anchor="middle" class="sub" font-size="11.5">Docker :5678 · webhook</text>
+          <rect x="530" y="210" width="230" height="70" rx="14" fill="rgba(45,212,191,.12)" stroke="#2dd4bf"/>
+          <text x="645" y="240" text-anchor="middle" font-weight="700" font-size="14">Hermes Agent</text>
+          <text x="645" y="260" text-anchor="middle" class="sub" font-size="11.5">host CLI · skill + memory</text>
+          <path class="edge flow" d="M450 135 C490 135 490 55 528 55" marker-end="url(#arr)"/>
+          <path class="edge flow" d="M450 150 H528" marker-end="url(#arr)"/>
+          <path class="edge flow" d="M450 165 C490 165 490 245 528 245" marker-end="url(#arr)"/>
+          <rect x="830" y="105" width="150" height="90" rx="16" fill="rgba(251,191,36,.10)" stroke="rgba(251,191,36,.55)"/>
+          <text x="905" y="143" text-anchor="middle" font-weight="700" font-size="15">Same LLM</text>
+          <text x="905" y="165" text-anchor="middle" class="sub" font-size="11.5" x-text="llmModel"></text>
+          <path class="edge" d="M760 55 C800 55 800 130 828 135" marker-end="url(#arr)"/>
+          <path class="edge" d="M760 150 H828" marker-end="url(#arr)"/>
+          <path class="edge" d="M760 245 C800 245 800 170 828 165" marker-end="url(#arr)"/>
+        </svg>
+      </div>
+
+      <div class="grid lg:grid-cols-3 gap-5">
+        <!-- LangGraph -->
+        <div class="glass tool-card p-6">
+          <div class="flex items-center gap-3 mb-4 relative"><div class="tool-icon"><i data-lucide="git-branch" class="w-5 h-5"></i></div><div><div class="font-display font-bold text-lg">LangGraph</div><div class="text-xs muted" x-text="t('kindLg')"></div></div></div>
+          <svg class="diagram w-full relative" viewBox="0 0 300 470">
+            <defs><marker id="arrL" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#a78bfa"/></marker></defs>
+            <g font-size="12.5" font-weight="600" text-anchor="middle">
+              <rect x="90" y="10" width="120" height="38" rx="10" fill="rgba(255,255,255,.05)" stroke="rgba(255,255,255,.25)"/><text x="150" y="34">START</text>
+              <rect x="222" y="10" width="70" height="38" rx="10" fill="rgba(251,113,133,.14)" stroke="#fb7185"/><text x="257" y="34">reject</text>
+              <rect x="75" y="68" width="150" height="38" rx="10" fill="rgba(167,139,250,.14)" stroke="#a78bfa"/><text x="150" y="92">validate_input</text>
+              <rect x="75" y="126" width="150" height="38" rx="10" fill="rgba(167,139,250,.14)" stroke="#a78bfa"/><text x="150" y="150">route → objective</text>
+              <rect x="75" y="184" width="150" height="38" rx="10" fill="rgba(167,139,250,.34)" stroke="#a78bfa"/><text x="150" y="208">grade_essay ✦ LLM</text>
+              <rect x="75" y="242" width="150" height="38" rx="10" fill="rgba(167,139,250,.14)" stroke="#a78bfa"/><text x="150" y="266">validate_output</text>
+              <rect x="75" y="300" width="150" height="38" rx="10" fill="rgba(167,139,250,.14)" stroke="#a78bfa"/><text x="150" y="324">decide</text>
+              <rect x="75" y="358" width="150" height="38" rx="10" fill="rgba(167,139,250,.14)" stroke="#a78bfa"/><text x="150" y="382">finalize → END</text>
+            </g>
+            <g stroke="#a78bfa" stroke-width="1.6" fill="none" marker-end="url(#arrL)">
+              <path d="M150 48 V68"/><path d="M150 106 V126"/><path d="M150 164 V184"/><path d="M150 222 V242"/><path d="M150 280 V300"/><path d="M150 338 V358"/>
+              <path d="M225 87 C 257 87 257 70 257 50" stroke="#fb7185" stroke-dasharray="4 4"/>
+              <path d="M75 261 C 25 261 25 203 73 203" stroke="#fbbf24" stroke-dasharray="4 4"/>
+            </g>
+            <text x="250" y="72" font-size="10.5" class="sub">invalid →</text>
+            <text x="6" y="238" font-size="10.5" fill="#fbbf24">retry ≤2</text>
+            <text x="150" y="420" text-anchor="middle" font-size="11" class="sub">State: question · rubric · answer · flags</text>
+            <text x="150" y="438" text-anchor="middle" font-size="11" class="sub">criteria · total · confidence · trace</text>
+          </svg>
+          <ul class="text-sm space-y-1.5 mt-2 muted">
+            <li class="flex gap-2"><i data-lucide="check" class="w-4 h-4 shrink-0 tool-accent"></i><span x-text="t('lgP1')"></span></li>
+            <li class="flex gap-2"><i data-lucide="check" class="w-4 h-4 shrink-0 tool-accent"></i><span x-text="t('lgP2')"></span></li>
+          </ul>
+        </div>
+        <!-- n8n -->
+        <div class="glass tool-card n8n p-6">
+          <div class="flex items-center gap-3 mb-4 relative"><div class="tool-icon"><i data-lucide="workflow" class="w-5 h-5"></i></div><div><div class="font-display font-bold text-lg">n8n</div><div class="text-xs muted" x-text="t('kindN8n')"></div></div></div>
+          <svg class="diagram w-full relative" viewBox="0 0 300 470">
+            <defs><marker id="arrN" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#ff7a66"/></marker></defs>
+            <g font-size="12" font-weight="600" text-anchor="middle">
+              <rect x="75" y="10" width="150" height="38" rx="10" fill="rgba(255,122,102,.14)" stroke="#ff7a66"/><text x="150" y="34">Webhook</text>
+              <rect x="75" y="68" width="150" height="38" rx="10" fill="rgba(255,122,102,.14)" stroke="#ff7a66"/><text x="150" y="92">Validate (Code)</text>
+              <rect x="90" y="126" width="120" height="38" rx="10" fill="rgba(251,191,36,.14)" stroke="#fbbf24"/><text x="150" y="150">IF valid?</text>
+              <rect x="20" y="186" width="120" height="38" rx="10" fill="rgba(255,122,102,.34)" stroke="#ff7a66"/><text x="80" y="210">AI Agent ✦</text>
+              <rect x="180" y="186" width="110" height="38" rx="10" fill="rgba(251,113,133,.14)" stroke="#fb7185"/><text x="235" y="210">Reject</text>
+              <rect x="20" y="244" width="120" height="38" rx="10" fill="rgba(255,122,102,.14)" stroke="#ff7a66"/><text x="80" y="268">Parse + Combine</text>
+              <rect x="20" y="302" width="120" height="38" rx="10" fill="rgba(251,191,36,.14)" stroke="#fbbf24"/><text x="80" y="326">Switch</text>
+              <rect x="0" y="362" width="100" height="38" rx="10" fill="rgba(255,122,102,.14)" stroke="#ff7a66"/><text x="50" y="386">Gradebook</text>
+              <rect x="125" y="362" width="115" height="38" rx="10" fill="rgba(255,122,102,.14)" stroke="#ff7a66"/><text x="182" y="386">Review queue</text>
+              <rect x="110" y="420" width="160" height="38" rx="10" fill="rgba(255,122,102,.14)" stroke="#ff7a66"/><text x="190" y="444">Respond</text>
+            </g>
+            <g stroke="#ff7a66" stroke-width="1.6" fill="none" marker-end="url(#arrN)">
+              <path d="M150 48 V68"/><path d="M150 106 V126"/>
+              <path d="M110 164 C110 180 80 175 80 186"/><path d="M190 164 C190 180 235 175 235 186"/>
+              <path d="M80 224 V244"/><path d="M80 282 V302"/>
+              <path d="M50 340 V362"/><path d="M110 340 C110 352 182 350 182 362"/>
+              <path d="M290 205 H296 V439 H272" stroke-dasharray="4 4"/>
+              <path d="M50 400 V439 H108"/><path d="M182 400 V420"/>
+            </g>
+            <text x="70" y="180" font-size="10" fill="#34d399">true</text>
+            <text x="214" y="180" font-size="10" fill="#fb7185">false</text>
+          </svg>
+          <ul class="text-sm space-y-1.5 mt-2 muted">
+            <li class="flex gap-2"><i data-lucide="check" class="w-4 h-4 shrink-0 tool-accent"></i><span x-text="t('n8nP1')"></span></li>
+            <li class="flex gap-2"><i data-lucide="check" class="w-4 h-4 shrink-0 tool-accent"></i><span x-text="t('n8nP2')"></span></li>
+          </ul>
+        </div>
+        <!-- Hermes -->
+        <div class="glass tool-card hermes p-6">
+          <div class="flex items-center gap-3 mb-4 relative"><div class="tool-icon"><i data-lucide="bot" class="w-5 h-5"></i></div><div><div class="font-display font-bold text-lg">Hermes Agent</div><div class="text-xs muted" x-text="t('kindHm')"></div></div></div>
+          <svg class="diagram w-full relative" viewBox="0 0 300 470">
+            <defs><marker id="arrH" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#2dd4bf"/></marker></defs>
+            <circle cx="150" cy="200" r="62" fill="rgba(45,212,191,.12)" stroke="#2dd4bf"/>
+            <text x="150" y="196" text-anchor="middle" font-weight="700" font-size="15">Agent loop</text>
+            <text x="150" y="216" text-anchor="middle" class="sub" font-size="11">plan · act · reflect</text>
+            <g font-size="12" font-weight="600">
+              <rect x="20" y="30" width="120" height="50" rx="12" fill="rgba(45,212,191,.10)" stroke="#2dd4bf"/><text x="80" y="52" text-anchor="middle">Skill</text><text x="80" y="69" text-anchor="middle" class="sub" font-size="10">grade-assignment</text>
+              <rect x="160" y="30" width="120" height="50" rx="12" fill="rgba(45,212,191,.10)" stroke="#2dd4bf"/><text x="220" y="52" text-anchor="middle">Tool</text><text x="220" y="69" text-anchor="middle" class="sub" font-size="10">memory (read/write)</text>
+              <rect x="20" y="320" width="120" height="50" rx="12" fill="rgba(251,191,36,.12)" stroke="#fbbf24"/><text x="80" y="342" text-anchor="middle">Memory</text><text x="80" y="359" text-anchor="middle" class="sub" font-size="10">across sessions</text>
+              <rect x="160" y="320" width="120" height="50" rx="12" fill="rgba(251,191,36,.12)" stroke="#fbbf24"/><text x="220" y="342" text-anchor="middle">Cron</text><text x="220" y="359" text-anchor="middle" class="sub" font-size="10">nightly grading</text>
+            </g>
+            <g stroke="#2dd4bf" stroke-width="1.6" fill="none" marker-end="url(#arrH)" class="edge flow" style="stroke:#2dd4bf">
+              <path d="M80 82 L118 148"/><path d="M220 82 L182 148"/><path d="M118 252 L80 318"/><path d="M182 252 L220 318"/>
+            </g>
+            <text x="150" y="420" text-anchor="middle" font-size="11" class="sub">Only Hermes has these two</text>
+            <text x="150" y="438" text-anchor="middle" font-size="11" fill="#fbbf24">built in →  memory + schedule</text>
+          </svg>
+          <ul class="text-sm space-y-1.5 mt-2 muted">
+            <li class="flex gap-2"><i data-lucide="check" class="w-4 h-4 shrink-0 tool-accent"></i><span x-text="t('hmP1')"></span></li>
+            <li class="flex gap-2"><i data-lucide="check" class="w-4 h-4 shrink-0 tool-accent"></i><span x-text="t('hmP2')"></span></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= FINDINGS ================= -->
+    <section x-show="tab === 'findings'" x-cloak class="page-enter pt-10">
+      <h1 class="font-display font-bold text-4xl" x-text="t('findings')"></h1>
+      <p class="muted mt-2 mb-8 max-w-2xl" x-text="t('findingsSub')"></p>
+
+      <div class="space-y-5">
+        <template x-for="(q, qi) in findingsList" :key="qi">
+          <div class="glass p-6 sm:p-8 reveal finding-card">
+            <div class="flex items-start gap-4">
+              <div class="font-display text-5xl font-bold text-gradient leading-none shrink-0" x-text="'0' + (qi + 1)"></div>
+              <div class="flex-1">
+                <h3 class="font-display text-xl sm:text-2xl font-semibold" x-text="q.q[lang]"></h3>
+                <div class="grid md:grid-cols-3 gap-3 mt-5">
+                  <template x-for="tool in tools" :key="tool.id">
+                    <div class="tool-card rounded-2xl p-4 border hairline" :class="tool.cls" style="background:var(--glass-hi)">
+                      <div class="flex items-center justify-between relative">
+                        <span class="font-semibold tool-accent" x-text="tool.name"></span>
+                        <span class="font-mono text-xs font-bold" x-show="q.rating" x-text="q.rating ? '★'.repeat(q.rating[tool.id]) + '☆'.repeat(5 - q.rating[tool.id]) : ''" :style="'color:' + tool.color"></span>
+                      </div>
+                      <p class="text-sm mt-2 leading-relaxed relative" x-text="q.a[tool.id][lang]"></p>
+                    </div>
+                  </template>
+                </div>
+              </div>
+            </div>
+          </div>
+        </template>
+      </div>
+
+      <h2 class="font-display font-bold text-3xl mt-14 mb-5" x-text="t('verdictTitle')"></h2>
+      <div class="grid md:grid-cols-3 gap-5">
+        <template x-for="v in verdicts" :key="v.use">
+          <div class="glass tool-card p-7 reveal verdict-card glow-border" :class="v.cls" :style="'--c1:' + v.color + ';--c2:transparent'">
+            <div class="relative">
+              <div class="text-xs uppercase tracking-[.18em] muted font-semibold" x-text="t(v.use)"></div>
+              <div class="flex items-center gap-3 mt-4">
+                <div class="tool-icon"><i :data-lucide="v.icon" class="w-5 h-5"></i></div>
+                <div class="font-display text-2xl font-bold" x-text="v.tool"></div>
+              </div>
+              <p class="text-sm muted mt-4 leading-relaxed" x-text="v.why[lang]"></p>
+            </div>
+          </div>
+        </template>
+      </div>
+    </section>
+  </main>
+
+  <!-- demo overlay caption -->
+  <div class="fixed bottom-6 inset-x-0 z-50 flex justify-center pointer-events-none" x-show="demo.running" x-cloak x-transition>
+    <div class="glass glass-strong px-5 py-3 flex items-center gap-3 pointer-events-auto" style="border-radius:999px">
+      <span class="status-dot live"></span>
+      <span class="text-sm font-medium" x-text="demo.caption"></span>
+      <button class="text-xs muted hover:text-white ms-2" @click="stopDemo()" x-text="t('stop')"></button>
+    </div>
+  </div>
+
+  <!-- toasts -->
+  <div class="fixed bottom-6 end-6 z-50 space-y-2 max-w-sm">
+    <template x-for="toast in toasts" :key="toast.id">
+      <div class="glass glass-strong toast px-4 py-3 flex items-start gap-3 text-sm" style="border-radius:16px">
+        <i :data-lucide="toast.icon" class="w-4 h-4 mt-0.5 shrink-0" :style="'color:' + toast.color"></i>
+        <span x-text="toast.text"></span>
+      </div>
+    </template>
+  </div>
+</body>
+</html>

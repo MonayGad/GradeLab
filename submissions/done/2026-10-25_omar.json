@@ -1,0 +1,12 @@
+{
+  "student": "Omar Khaled",
+  "exam": "demo",
+  "answers": {
+    "q1": "B",
+    "q2": "A",
+    "q3": "A",
+    "q4": "True",
+    "q5": "True",
+    "q6": "Overfitting means the model memorizes the data. You can fix it with regularization and dropout."
+  }
+}
