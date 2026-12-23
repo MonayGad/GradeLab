@@ -40,13 +40,13 @@ const I18N = {
     emptyBook: "No students yet: upload a CSV or load the sample class", student: "Student", answerCol: "Answer", score: "Score", status: "Status",
     queued: "Queued", rejected: "Rejected", pass: "Pass", fail: "Fail",
     distribution: "Grade distribution", export: "Export", exportSub: "Download the graded class as a CSV, ready for the LMS.",
-    benchSub: "Every test case, through every agent, three times. Scored against the expected grade with a tolerance.",
-    lastRun: "Last run", running: "Running", runBench: "Run benchmark", best: "Best overall",
+    benchSub: "Every test student, through every agent, scored against the expected grade with a tolerance.",
+    lastRun: "Last run", runsEach: "run(s) per paper", oneRun: "Each paper was graded once, so consistency is not measured yet.", running: "Running", runBench: "Run benchmark", best: "Best overall",
     accuracy: "Accuracy", mae: "Mean abs. error", consistency: "Consistency σ", jsonRate: "Valid output", robustness: "Unexpected inputs", avgLatency: "Avg latency",
-    radar: "Overall profile", radarSub: "Measured (accuracy, consistency, robustness, speed) + assessed (control, build speed)",
-    heatmap: "Case × agent", heatmapSub: "Mean score over 3 runs, coloured by distance from the expected grade",
+    radar: "Overall profile", radarSub: "Measured from the runs, except control, which is our own judgement",
+    heatmap: "Case × agent", heatmapSub: "Mean score, coloured by distance from the expected grade",
     case: "Case", expected: "Expected", withinTol: "Within tolerance", nearTol: "Slightly off", outTol: "Wrong",
-    latencyChart: "Average latency per case (s)", consistencyChart: "Score σ across 3 runs (lower is better)",
+    latencyChart: "Average latency per case (s)", consistencyChart: "Score σ between runs (lower is better)",
     archSub: "How each version is wired, and how they share one model and one set of inputs.", systemView: "System view",
     lgP1: "Explicit typed state shared by every node", lgP2: "Conditional edges: reject path and validation retry loop",
     n8nP1: "Webhook trigger → AI Agent → IF / Switch", n8nP2: "Writes every grade to a data table; unclear papers go to a review queue",
@@ -93,13 +93,13 @@ const I18N = {
     emptyBook: "مفيش طلبة لسه: ارفعي CSV أو حمّلي الفصل التجريبي", student: "الطالب", answerCol: "الإجابة", score: "الدرجة", status: "الحالة",
     queued: "في الانتظار", rejected: "مرفوض", pass: "ناجح", fail: "راسب",
     distribution: "توزيع الدرجات", export: "تصدير", exportSub: "نزّلي كشف الدرجات CSV جاهز لنظام الجامعة.",
-    benchSub: "كل حالة اختبار بتعدي على كل agent تلات مرات، وبنقارن بالدرجة المتوقعة مع هامش سماح.",
-    lastRun: "آخر تشغيل", running: "شغال", runBench: "شغّل المقارنة", best: "الأفضل",
+    benchSub: "كل طالب بيعدي على كل agent، وبنقارن بالدرجة المتوقعة مع هامش سماح.",
+    lastRun: "آخر تشغيل", runsEach: "مرة لكل ورقة", oneRun: "كل ورقة اتصححت مرة واحدة، فالثبات لسه ماتقاسش.", running: "شغال", runBench: "شغّل المقارنة", best: "الأفضل",
     accuracy: "الدقة", mae: "متوسط الخطأ", consistency: "الثبات σ", jsonRate: "مخرجات سليمة", robustness: "المدخلات الغريبة", avgLatency: "متوسط الوقت",
-    radar: "الصورة الكاملة", radarSub: "مقاس (الدقة، الثبات، المتانة، السرعة) + تقييمنا (التحكم، سرعة البناء)",
-    heatmap: "الحالة × الـ agent", heatmapSub: "متوسط الدرجة في 3 مرات، ولونها حسب بعدها عن الدرجة المتوقعة",
+    radar: "الصورة الكاملة", radarSub: "كله مقاس من التشغيل، ما عدا التحكم فهو تقييمنا",
+    heatmap: "الحالة × الـ agent", heatmapSub: "متوسط الدرجة، ولونها حسب بعدها عن الدرجة المتوقعة",
     case: "الحالة", expected: "المتوقع", withinTol: "مظبوطة", nearTol: "قريبة", outTol: "غلط",
-    latencyChart: "متوسط الوقت لكل حالة (ثانية)", consistencyChart: "تذبذب الدرجة في 3 مرات (الأقل أحسن)",
+    latencyChart: "متوسط الوقت لكل حالة (ثانية)", consistencyChart: "تذبذب الدرجة بين المرات (الأقل أحسن)",
     archSub: "كل نسخة متوصلة إزاي، وإزاي التلاتة بيستخدموا نفس الموديل ونفس المدخلات.", systemView: "النظام كله",
     lgP1: "State واضح ومشترك بين كل الـ nodes", lgP2: "Edges شرطية: مسار رفض وإعادة محاولة",
     n8nP1: "Webhook ثم AI Agent ثم IF / Switch", n8nP2: "بيكتب كل درجة في جدول، والأوراق المش واضحة بتروح لقايمة مراجعة",
@@ -649,13 +649,13 @@ function app() {
         const r = await fetch("/api/benchmark");
         if (!r.ok) throw new Error(r.status);
         this.setBench(await r.json());
-      } catch (e) {
-        if (window.DEMO && this.cases.length) this.setBench(DEMO.benchmark(this.demoExam, this.cases));
-      }
+      } catch (e) { /* no results yet: the page shows dashes, never invented numbers */ }
     },
+    // how many times each paper was graded; consistency needs at least 2
+    get benchRuns() { return this.bench.data?.runs_per_case || 0; },
     setBench(data) {
       this.bench.data = data;
-      this.bench.updated = data.generated_at ? new Date(data.generated_at).toLocaleString() : (this.lang === "ar" ? "بيانات عرض" : "demo data");
+      this.bench.updated = new Date(data.generated_at).toLocaleString();
       this.bench.metrics = this.computeMetrics(data);
       if (this.tab === "benchmark") this.$nextTick(() => this.renderCharts());
     },
@@ -668,13 +668,11 @@ function app() {
           await sleep(1500);
           const s = await (await fetch("/api/benchmark/status")).json();
           this.bench.progress = Math.round(s.progress || 0);
-          if (s.done) break;
+          if (s.done) { if (s.error) throw new Error(s.error); break; }
         }
         await this.loadBenchmark();
       } catch (e) {
-        for (let p = 0; p <= 100; p += 4) { this.bench.progress = p; await sleep(60); }
-        this.setBench(DEMO.benchmark(this.demoExam, this.cases));
-        this.toast(this.lang === "ar" ? "الباك إند مش متاح، بعرض بيانات محفوظة" : "Backend unavailable: showing cached results", "flask-conical", "#fbbf24");
+        this.toast((this.lang === "ar" ? "القياس ماكملش: " : "Benchmark did not finish: ") + (e.message || e), "triangle-alert", "#fb7185");
       }
       this.bench.running = false;
     },
@@ -710,7 +708,7 @@ function app() {
           valid += st.runs.filter((r) => r.valid_json !== false).length; total += st.runs.length;
         }
         m[t.id] = {
-          accuracy: n ? ok / n : 0, mae: errN ? err / errN : 0, consistency: n ? sds / n : 0,
+          accuracy: n ? ok / n : 0, mae: errN ? err / errN : 0, consistency: n && this.benchRuns > 1 ? sds / n : null,
           jsonRate: total ? valid / total : 0, robustness: unexpN ? unexpOk / unexpN : 0, avgLatency: n ? lat / n : 0
         };
       }
@@ -720,7 +718,7 @@ function app() {
       const pct = (v) => (v === undefined ? "–" : Math.round(v * 100) + "%");
       return [
         { key: "accuracy", fmt: pct }, { key: "mae", fmt: (v) => (v === undefined ? "–" : v.toFixed(2)) },
-        { key: "consistency", fmt: (v) => (v === undefined ? "–" : v.toFixed(2)) }, { key: "jsonRate", fmt: pct },
+        { key: "consistency", fmt: (v) => (v === undefined || v === null ? "–" : v.toFixed(2)) }, { key: "jsonRate", fmt: pct },
         { key: "robustness", fmt: pct }, { key: "avgLatency", fmt: (v) => (v === undefined ? "–" : (v / 1000).toFixed(1) + "s") }
       ];
     },
@@ -762,14 +760,16 @@ function app() {
     renderCharts() {
       const m = this.bench.metrics; if (!m.langgraph || !window.Chart) return;
       const th = this.chartTheme();
-      const ratings = { control: { langgraph: 1, n8n: 0.6, hermes: 0.4 }, build: { langgraph: 0.55, n8n: 1, hermes: 0.85 } };
+      const ratings = { control: { langgraph: 1, n8n: 0.6, hermes: 0.4 } };
       const maxLat = Math.max(...TOOLS.map((t) => m[t.id].avgLatency)) || 1;
-      const axisLabels = this.lang === "ar" ? ["الدقة", "الثبات", "المتانة", "السرعة", "التحكم", "سرعة البناء"] : ["Accuracy", "Consistency", "Robustness", "Speed", "Control", "Build speed"];
+      const axisLabels = this.lang === "ar" ? ["الدقة", "الثبات", "المتانة", "السرعة", "التحكم"] : ["Accuracy", "Consistency", "Robustness", "Speed", "Control"];
+      const measured = this.benchRuns > 1;   // one run says nothing about consistency
+      if (!measured) axisLabels.splice(1, 1);
       this.makeChart("radarChart", {
         type: "radar",
         data: { labels: axisLabels, datasets: TOOLS.map((t) => ({
           label: t.name, borderColor: t.color, backgroundColor: t.color + "2e", pointBackgroundColor: t.color, borderWidth: 2,
-          data: [m[t.id].accuracy, 1 - Math.min(1, m[t.id].consistency), m[t.id].robustness, 1 - m[t.id].avgLatency / maxLat * 0.85, ratings.control[t.id], ratings.build[t.id]].map((v) => Math.round(v * 100))
+          data: [m[t.id].accuracy, ...(measured ? [1 - Math.min(1, m[t.id].consistency)] : []), m[t.id].robustness, 1 - m[t.id].avgLatency / maxLat * 0.85, ratings.control[t.id]].map((v) => Math.round(v * 100))
         })) },
         options: { maintainAspectRatio: false, plugins: { legend: { position: "bottom", labels: { usePointStyle: true, boxWidth: 8 } } },
           scales: { r: { min: 0, max: 100, ticks: { display: false, stepSize: 25 }, grid: { color: th.grid }, angleLines: { color: th.grid }, pointLabels: { font: { size: 12, weight: 600 } } } } }
@@ -843,7 +843,7 @@ function app() {
         document.querySelector(".tool-card")?.scrollIntoView({ behavior: "smooth", block: "center" });
         await say("Nobody gave full marks, and the attempt is flagged for review", "محدش إداله الدرجة النهائية، والمحاولة اتعلّمت للمراجعة", 3800);
         this.go("benchmark");
-        await say("How the benchmark view compares the three (sample data)", "شكل صفحة المقارنة بين التلاتة (بيانات تجريبية)", 4200);
+        await say("How the benchmark view compares the three ", "شكل صفحة المقارنة بين التلاتة", 4200);
         this.go("findings");
         await say("And the verdict: which tool for which job", "والحكم: كل أداة تنفع لإيه", 3500);
         document.querySelector(".verdict-card")?.scrollIntoView({ behavior: "smooth", block: "center" });
@@ -856,7 +856,7 @@ function app() {
     /* ---------- misc ---------- */
     get heroStats() {
       const n = this.cases.length || 8;
-      return [{ k: "statTools", v: "3" }, { k: "statModel", v: "1" }, { k: "statCases", v: String(n) }, { k: "statRuns", v: String(n * 3) }];
+      return [{ k: "statTools", v: "3" }, { k: "statModel", v: "1" }, { k: "statCases", v: String(n) }, { k: "statRuns", v: String(n * 3 * (this.benchRuns || 1)) }];
     },
     toast(text, icon = "info", color = "#a78bfa") {
       const id = Date.now() + Math.random();

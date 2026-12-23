@@ -124,6 +124,7 @@ From the terminal, with the site running:
 ```powershell
 .venv\Scripts\python -m tools.run_agent langgraph   # or n8n, or hermes
 .venv\Scripts\python -m tools.memory_demo           # Hermes memory across two sessions
+.venv\Scripts\python -m tools.run_benchmark         # every student, every agent, 3 runs (about 35 minutes)
 ```
 
 ## Project layout

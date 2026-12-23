@@ -1,8 +1,6 @@
 // Fallback data so the UI is fully demoable without live agents.
-// Shape matches the real /api/grade/{tool} response. Replaced by results/benchmark.json once the benchmark runs.
+// Shape matches the real /api/grade/{tool} response.
 window.DEMO = (() => {
-  const TOOLS = ["langgraph", "n8n", "hermes"];
-
   /* ---------- objective questions: rule first, LLM only when the rule cannot read the answer ---------- */
   const RULE_MCQ = /^\s*\(?([a-d])\)?[.)]?\s*$/i;
   const RULE_TF = { true: true, t: true, false: false, f: false };
@@ -117,28 +115,5 @@ window.DEMO = (() => {
     };
   }
 
-  // 3 runs per case/tool with a small deterministic jitter on the essay, to illustrate consistency
-  const jitter = { langgraph: [0, 0, 0], n8n: [0, 1, -1], hermes: [0, 0.5, -0.5] };
-  function benchmark(exam, cases) {
-    const runs = {};
-    for (const c of cases) {
-      runs[c.id] = {};
-      for (const tool of TOOLS) {
-        const base = result(exam, c.id, c.answers, tool);
-        const essay = base.questions.find((q) => q.type === "essay");
-        runs[c.id][tool] = [0, 1, 2].map((k) => {
-          const j = base.status === "graded" && essay && essay.score > 0 ? jitter[tool][k] : 0;
-          return {
-            status: base.status, total: Math.max(0, base.total + j), essay: essay ? essay.score + j : 0,
-            objective: base.questions.filter((q) => q.type !== "essay").reduce((s, q) => s + q.score, 0),
-            latency_ms: Math.round(base.latency_ms * (0.9 + k * 0.1)),
-            valid_json: !(tool === "hermes" && c.id === "partial" && k === 2), flagged: base.needs_human_review
-          };
-        });
-      }
-    }
-    return { generated_at: null, demo: true, runs };
-  }
-
-  return { result, benchmark };
+  return { result };
 })();

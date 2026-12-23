@@ -2,3 +2,5 @@
 __pycache__/
 .env
 results/*.log
+results/benchmark_partial.json
+results/benchmark_progress.json

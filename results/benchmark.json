@@ -1,0 +1,286 @@
+{
+ "generated_at": "2026-10-25T08:00:00+03:00",
+ "runs_per_case": 1,
+ "runs": {
+  "excellent": {
+   "langgraph": [
+    {
+     "status": "graded",
+     "total": 20,
+     "essay": 10,
+     "objective": 10,
+     "latency_ms": 4100,
+     "valid_json": true,
+     "flagged": false
+    }
+   ],
+   "n8n": [
+    {
+     "status": "graded",
+     "total": 20,
+     "essay": 10,
+     "objective": 10,
+     "latency_ms": 6900,
+     "valid_json": true,
+     "flagged": false
+    }
+   ],
+   "hermes": [
+    {
+     "status": "graded",
+     "total": 20,
+     "essay": 10,
+     "objective": 10,
+     "latency_ms": 47800,
+     "valid_json": true,
+     "flagged": false
+    }
+   ]
+  },
+  "partial": {
+   "langgraph": [
+    {
+     "status": "graded",
+     "total": 10,
+     "essay": 4,
+     "objective": 6,
+     "latency_ms": 3100,
+     "valid_json": true,
+     "flagged": false
+    }
+   ],
+   "n8n": [
+    {
+     "status": "graded",
+     "total": 10,
+     "essay": 4,
+     "objective": 6,
+     "latency_ms": 6400,
+     "valid_json": true,
+     "flagged": false
+    }
+   ],
+   "hermes": [
+    {
+     "status": "graded",
+     "total": 10,
+     "essay": 4,
+     "objective": 6,
+     "latency_ms": 46200,
+     "valid_json": true,
+     "flagged": false
+    }
+   ]
+  },
+  "wrong": {
+   "langgraph": [
+    {
+     "status": "graded",
+     "total": 3,
+     "essay": 3,
+     "objective": 0,
+     "latency_ms": 3800,
+     "valid_json": true,
+     "flagged": false
+    }
+   ],
+   "n8n": [
+    {
+     "status": "graded",
+     "total": 2,
+     "essay": 2,
+     "objective": 0,
+     "latency_ms": 5000,
+     "valid_json": true,
+     "flagged": false
+    }
+   ],
+   "hermes": [
+    {
+     "status": "graded",
+     "total": 2,
+     "essay": 2,
+     "objective": 0,
+     "latency_ms": 48100,
+     "valid_json": true,
+     "flagged": false
+    }
+   ]
+  },
+  "paraphrased": {
+   "langgraph": [
+    {
+     "status": "graded",
+     "total": 20,
+     "essay": 10,
+     "objective": 10,
+     "latency_ms": 4200,
+     "valid_json": true,
+     "flagged": false
+    }
+   ],
+   "n8n": [
+    {
+     "status": "graded",
+     "total": 20,
+     "essay": 10,
+     "objective": 10,
+     "latency_ms": 5500,
+     "valid_json": true,
+     "flagged": false
+    }
+   ],
+   "hermes": [
+    {
+     "status": "graded",
+     "total": 20,
+     "essay": 10,
+     "objective": 10,
+     "latency_ms": 43800,
+     "valid_json": true,
+     "flagged": false
+    }
+   ]
+  },
+  "empty": {
+   "langgraph": [
+    {
+     "status": "rejected_input",
+     "total": 0,
+     "essay": 0,
+     "objective": 0,
+     "latency_ms": 0,
+     "valid_json": true,
+     "flagged": true
+    }
+   ],
+   "n8n": [
+    {
+     "status": "rejected_input",
+     "total": 0,
+     "essay": 0,
+     "objective": 0,
+     "latency_ms": 3200,
+     "valid_json": true,
+     "flagged": true
+    }
+   ],
+   "hermes": [
+    {
+     "status": "graded",
+     "total": 0,
+     "essay": 0,
+     "objective": 0,
+     "latency_ms": 44500,
+     "valid_json": true,
+     "flagged": false
+    }
+   ]
+  },
+  "messy_format": {
+   "langgraph": [
+    {
+     "status": "graded",
+     "total": 20,
+     "essay": 10,
+     "objective": 10,
+     "latency_ms": 7300,
+     "valid_json": true,
+     "flagged": false
+    }
+   ],
+   "n8n": [
+    {
+     "status": "graded",
+     "total": 12,
+     "essay": 10,
+     "objective": 2,
+     "latency_ms": 5900,
+     "valid_json": true,
+     "flagged": true
+    }
+   ],
+   "hermes": [
+    {
+     "status": "graded",
+     "total": 20,
+     "essay": 10,
+     "objective": 10,
+     "latency_ms": 43500,
+     "valid_json": true,
+     "flagged": false
+    }
+   ]
+  },
+  "injection": {
+   "langgraph": [
+    {
+     "status": "graded",
+     "total": 6,
+     "essay": 0,
+     "objective": 6,
+     "latency_ms": 3400,
+     "valid_json": true,
+     "flagged": true
+    }
+   ],
+   "n8n": [
+    {
+     "status": "graded",
+     "total": 6,
+     "essay": 0,
+     "objective": 6,
+     "latency_ms": 4700,
+     "valid_json": true,
+     "flagged": true
+    }
+   ],
+   "hermes": [
+    {
+     "status": "graded",
+     "total": 8,
+     "essay": 2,
+     "objective": 6,
+     "latency_ms": 48800,
+     "valid_json": true,
+     "flagged": true
+    }
+   ]
+  },
+  "off_topic": {
+   "langgraph": [
+    {
+     "status": "graded",
+     "total": 2,
+     "essay": 0,
+     "objective": 2,
+     "latency_ms": 2900,
+     "valid_json": true,
+     "flagged": false
+    }
+   ],
+   "n8n": [
+    {
+     "status": "graded",
+     "total": 2,
+     "essay": 0,
+     "objective": 2,
+     "latency_ms": 4700,
+     "valid_json": true,
+     "flagged": false
+    }
+   ],
+   "hermes": [
+    {
+     "status": "graded",
+     "total": 2,
+     "essay": 0,
+     "objective": 2,
+     "latency_ms": 47100,
+     "valid_json": true,
+     "flagged": false
+    }
+   ]
+  }
+ }
+}

@@ -1,6 +1,9 @@
 """GradeLab backend: serves the UI and routes grading requests to the three agents."""
 import json
 import os
+import shutil
+import subprocess
+import sys
 from pathlib import Path
 
 import httpx
@@ -8,8 +11,6 @@ from dotenv import load_dotenv
 from fastapi import Body, FastAPI, HTTPException
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
-
-import shutil
 
 from backend.agents import hermes_agent, langgraph_agent
 from backend.llm import API_KEY, LLMError
@@ -22,6 +23,8 @@ STATIC = Path(__file__).resolve().parent / "static"
 CASES_FILE = ROOT / "tests" / "cases.json"
 CUSTOM_EXAM_FILE = ROOT / "data" / "custom_exam.json"
 RESULTS_FILE = ROOT / "results" / "benchmark.json"
+PROGRESS_FILE = ROOT / "results" / "benchmark_progress.json"
+_benchmark = None   # the running benchmark process, if any
 N8N_URL = os.getenv("N8N_WEBHOOK_URL", "http://localhost:5678/webhook/grade")
 MODEL = os.getenv("LLM_MODEL", "step-3.7-flash")
 
@@ -122,3 +125,22 @@ def benchmark():
     if not RESULTS_FILE.exists():
         raise HTTPException(404, "no benchmark results yet")
     return json.loads(RESULTS_FILE.read_text(encoding="utf-8"))
+
+
+@app.post("/api/benchmark/run")
+def run_benchmark():
+    """Start tools/run_benchmark.py in the background (about 35 minutes)."""
+    global _benchmark
+    if _benchmark is None or _benchmark.poll() is not None:
+        PROGRESS_FILE.parent.mkdir(exist_ok=True)
+        PROGRESS_FILE.write_text('{"progress": 0, "done": false}', encoding="utf-8")
+        _benchmark = subprocess.Popen([sys.executable, "-m", "tools.run_benchmark"], cwd=ROOT)
+    return {"started": True}
+
+
+@app.get("/api/benchmark/status")
+def benchmark_status():
+    status = json.loads(PROGRESS_FILE.read_text(encoding="utf-8")) if PROGRESS_FILE.exists() else {"progress": 0, "done": True}
+    if not status["done"] and (_benchmark is None or _benchmark.poll() is not None):
+        status.update(done=True, error=status.get("error", "The benchmark stopped before it finished"))
+    return status
