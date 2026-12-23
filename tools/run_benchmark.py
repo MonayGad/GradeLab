@@ -9,13 +9,14 @@ paper, so an interrupted run continues where it stopped. results/benchmark.json 
 only when the whole benchmark is finished.
 """
 import json
+import os
 import time
 from datetime import datetime
 from pathlib import Path
 
 import httpx
 
-API = "http://127.0.0.1:8000/api/grade/"
+API = os.getenv("GRADELAB_URL", "http://127.0.0.1:8000") + "/api/grade/"
 TOOLS = ("langgraph", "n8n", "hermes")
 RUNS = 3
 ROUND_SECONDS = 85          # one student through all three agents uses about 10,000 tokens
@@ -73,7 +74,7 @@ def main():
                     n = sum(len(v) for c in runs.values() for v in c.values())
                     save(PROGRESS, {"progress": 100 * n / total, "done": False})
                     print(f"[{n}/{total}] run {k + 1} {case['id']:<13} {tool:<10} {done[-1]['total']:g} ({done[-1]['latency_ms'] / 1000:.1f}s)", flush=True)
-                if worked:
+                if worked and n < total:
                     time.sleep(max(0, ROUND_SECONDS - (time.time() - start)))
     except SystemExit as e:
         save(PROGRESS, {"progress": 0, "done": True, "error": str(e)})

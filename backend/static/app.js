@@ -42,7 +42,7 @@ const I18N = {
     distribution: "Grade distribution", export: "Export", exportSub: "Download the graded class as a CSV, ready for the LMS.",
     benchSub: "Every test student, through every agent, scored against the expected grade with a tolerance.",
     lastRun: "Last run", runsEach: "run(s) per paper", oneRun: "Each paper was graded once, so consistency is not measured yet.", running: "Running", runBench: "Run benchmark", best: "Best overall",
-    accuracy: "Accuracy", mae: "Mean abs. error", consistency: "Consistency σ", jsonRate: "Valid output", robustness: "Unexpected inputs", avgLatency: "Avg latency",
+    accuracy: "Accuracy", mae: "Mean abs. error", consistency: "Consistency σ", jsonRate: "Valid output", robustness: "Unexpected inputs", avgLatency: "Median latency",
     radar: "Overall profile", radarSub: "Measured from the runs, except control, which is our own judgement",
     heatmap: "Case × agent", heatmapSub: "Mean score, coloured by distance from the expected grade",
     case: "Case", expected: "Expected", withinTol: "Within tolerance", nearTol: "Slightly off", outTol: "Wrong",
@@ -51,7 +51,7 @@ const I18N = {
     lgP1: "Explicit typed state shared by every node", lgP2: "Conditional edges: reject path and validation retry loop",
     n8nP1: "Webhook trigger → AI Agent → IF / Switch", n8nP2: "Writes every grade to a data table; unclear papers go to a review queue",
     hmP1: "Custom grade-assignment skill, loaded from the project", hmP2: "Remembers teacher preferences across sessions; nightly cron",
-    findingsSub: "Answers to the four discussion questions, based on building all three and grading the 8 test students once with each. Star ratings are our own judgement.",
+    findingsSub: "Answers to the four discussion questions, based on building all three and grading the 8 test students three times with each. Star ratings are our own judgement.",
     verdictTitle: "Which one would we choose?", production: "Production system", business: "Business automation", personal: "Personal assistant"
   },
   ar: {
@@ -95,7 +95,7 @@ const I18N = {
     distribution: "توزيع الدرجات", export: "تصدير", exportSub: "نزّلي كشف الدرجات CSV جاهز لنظام الجامعة.",
     benchSub: "كل طالب بيعدي على كل agent، وبنقارن بالدرجة المتوقعة مع هامش سماح.",
     lastRun: "آخر تشغيل", runsEach: "مرة لكل ورقة", oneRun: "كل ورقة اتصححت مرة واحدة، فالثبات لسه ماتقاسش.", running: "شغال", runBench: "شغّل المقارنة", best: "الأفضل",
-    accuracy: "الدقة", mae: "متوسط الخطأ", consistency: "الثبات σ", jsonRate: "مخرجات سليمة", robustness: "المدخلات الغريبة", avgLatency: "متوسط الوقت",
+    accuracy: "الدقة", mae: "متوسط الخطأ", consistency: "الثبات σ", jsonRate: "مخرجات سليمة", robustness: "المدخلات الغريبة", avgLatency: "الوقت المعتاد",
     radar: "الصورة الكاملة", radarSub: "كله مقاس من التشغيل، ما عدا التحكم فهو تقييمنا",
     heatmap: "الحالة × الـ agent", heatmapSub: "متوسط الدرجة، ولونها حسب بعدها عن الدرجة المتوقعة",
     case: "الحالة", expected: "المتوقع", withinTol: "مظبوطة", nearTol: "قريبة", outTol: "غلط",
@@ -104,7 +104,7 @@ const I18N = {
     lgP1: "State واضح ومشترك بين كل الـ nodes", lgP2: "Edges شرطية: مسار رفض وإعادة محاولة",
     n8nP1: "Webhook ثم AI Agent ثم IF / Switch", n8nP2: "بيكتب كل درجة في جدول، والأوراق المش واضحة بتروح لقايمة مراجعة",
     hmP1: "Skill خاصة بالتصحيح بتتحمّل من المشروع نفسه", hmP2: "بيفتكر تفضيلات الدكتور بين الجلسات، ومعاه cron كل ليلة",
-    findingsSub: "إجابات أسئلة المناقشة الأربعة، من تجربة بناء التلاتة وتصحيح الـ 8 طلبة مرة واحدة بكل أداة. النجوم تقييمنا الشخصي.",
+    findingsSub: "إجابات أسئلة المناقشة الأربعة، من تجربة بناء التلاتة وتصحيح الـ 8 طلبة 3 مرات بكل أداة. النجوم تقييمنا الشخصي.",
     verdictTitle: "هنختار مين؟", production: "نظام Production", business: "أوتوميشن للشركات", personal: "مساعد شخصي"
   }
 };
@@ -146,18 +146,18 @@ const FINDINGS = [
   },
   {
     q: { en: "Which gave the most correct and consistent results?", ar: "مين جاب أدق وأثبت نتايج؟" },
-    rating: { langgraph: 4, n8n: 4, hermes: 4 },
+    rating: { langgraph: 4, n8n: 3, hermes: 4 },
     a: {
-      langgraph: { en: "7 of 8 within tolerance, 3-7 s per paper. Its miss: 3 instead of 1 for a weak essay, because the model was lenient on partial credit.", ar: "7 من 8 جوه السماح، و3-7 ثواني للورقة. غلطته: إدى 3 بدل 1 لمقال ضعيف، لأن الموديل اتساهل في الدرجات الجزئية." },
-      n8n: { en: "7 of 8 within tolerance, 3-7 s per paper. Its miss: 12 instead of 20 for messy answers its rule could not read, but it flagged them for review.", ar: "7 من 8 جوه السماح، و3-7 ثواني للورقة. غلطته: 12 بدل 20 لإجابات ملخبطة القاعدة ماقريتهاش، بس علّمها للمراجعة." },
-      hermes: { en: "7 of 8 within tolerance, 44-49 s per paper. Its miss: it graded a blank paper 0 instead of rejecting it, against its instructions. Consistency over repeated runs is not measured yet.", ar: "7 من 8 جوه السماح، و44-49 ثانية للورقة. غلطته: صحّح ورقة فاضية بصفر بدل ما يرفضها، عكس تعليماته. والثبات مع التكرار لسه ماتقاسش." }
+      langgraph: { en: "Most correct: 22 of 24 gradings within tolerance, and all 12 on unexpected inputs. Typical time 4.4 s. Its weak spot was one weak essay, graded 6, 2 and 6 when 1 was expected.", ar: "الأدق: 22 من 24 تصحيح جوه السماح، وكل الـ 12 بتوع المدخلات الغريبة. الوقت المعتاد 4.4 ثانية. نقطة ضعفه مقال ضعيف واحد: إداله 6 و2 و6 والمتوقع 1." },
+      n8n: { en: "Most stable, but least correct: 19 of 24. It gave messy answers 12 instead of 20 all three times, and flagged them for review each time. Typical time 4.2 s. The workflow has no retry, so 9 calls failed on the rate limit or the network and had to be sent again.", ar: "الأثبت بس الأقل دقة: 19 من 24. إدى الإجابات الملخبطة 12 بدل 20 في التلات مرات، وعلّمها للمراجعة كل مرة. الوقت المعتاد 4.2 ثانية. والـ workflow مفيهوش إعادة محاولة، فـ 9 طلبات فشلت بسبب حد الموديل أو النت واتبعتت تاني." },
+      hermes: { en: "21 of 24, and the smallest average error. Typical time 45.8 s, about ten times slower. It does not always follow its instructions: it rejected the blank paper twice and graded it 0 once.", ar: "21 من 24، وأقل متوسط خطأ. الوقت المعتاد 45.8 ثانية، يعني أبطأ حوالي 10 مرات. ومش دايمًا بيلتزم بالتعليمات: رفض الورقة الفاضية مرتين وصحّحها بصفر مرة." }
     }
   },
   {
     q: { en: "Which for production, business automation, and a personal assistant?", ar: "مين نختار للـ production وللأوتوميشن وللمساعد الشخصي؟" },
     rating: null,
     a: {
-      langgraph: { en: "Production: deterministic flow, tests, version control, no vendor lock-in.", ar: "الـ Production: مسار ثابت، واختبارات، وversion control، ومن غير ما نتربط بشركة معينة." },
+      langgraph: { en: "Production: a fixed flow, testable steps, version control, and the most correct grades.", ar: "الـ Production: مسار ثابت، وخطوات نقدر نختبرها، وversion control، وأدق درجات." },
       n8n: { en: "Business automation: connects grades to tables, email or an LMS with ready-made nodes, and non-developers can change it.", ar: "أوتوميشن الشركات: بيربط الدرجات بالجداول والإيميل ونظام الجامعة بمربعات جاهزة، وأي حد مش مبرمج يقدر يعدّل فيه." },
       hermes: { en: "Personal assistant: remembers the teacher's preferences and runs scheduled grading on its own.", ar: "المساعد الشخصي: بيفتكر تفضيلات الدكتور وبيصحح لوحده في مواعيد ثابتة." }
     }
@@ -166,7 +166,7 @@ const FINDINGS = [
 
 const VERDICTS = [
   { use: "production", tool: "LangGraph", icon: "git-branch", cls: "", color: "#a78bfa",
-    why: { en: "Grades affect students, so we need the same input to give the same grade, every step tested and every decision traceable. Only the code framework gives us that.", ar: "الدرجات بتأثر على الطلبة، فلازم نفس المدخل يدي نفس الدرجة، وكل خطوة متختبرة، وكل قرار نقدر نتتبعه. ده مش متاح غير في الإطار البرمجي." } },
+    why: { en: "It was the most correct, every step can be tested, and the trace shows how each grade was reached. Grades for weak essays still varied between runs, so a teacher should review them.", ar: "كان الأدق، وكل خطوة نقدر نختبرها، والـ trace بيبيّن الدرجة جت إزاي. بس درجات المقالات الضعيفة اتغيرت من مرة للتانية، فلازم الدكتور يراجعها." } },
   { use: "business", tool: "n8n", icon: "workflow", cls: "n8n", color: "#ff7a66",
     why: { en: "The value is in the connections: form in, sheet and emails out. n8n has nodes for that, and the department can maintain it without a developer.", ar: "القيمة هنا في الربط: فورم داخل، وشيت وإيميلات طالعة. n8n عنده مربعات جاهزة لده، والقسم يقدر يصونه من غير مبرمج." } },
   { use: "personal", tool: "Hermes Agent", icon: "bot", cls: "hermes", color: "#2dd4bf",
@@ -694,22 +694,27 @@ function app() {
       if (exp.essay_max !== undefined && st.essay > exp.essay_max) return 99;
       return Math.max(0, Math.abs(st.mean - exp.score) - exp.tolerance);
     },
-    computeMetrics(data) {
-      const m = {};
+    runOk(c, r) {
+      const e = c.expected;
+      if (r.status !== e.status) return false;
+      if (e.essay_max !== undefined && r.essay > e.essay_max) return false;
+      return Math.abs(r.total - e.score) <= e.tolerance;
+    },
+    computeMetrics() {
+      const m = {}, avg = (a) => a.reduce((x, y) => x + y, 0) / a.length, share = (a) => avg(a.map(Number));
+      const median = (a) => { const s = [...a].sort((x, y) => x - y), h = s.length >> 1; return s.length % 2 ? s[h] : (s[h - 1] + s[h]) / 2; };
       for (const t of TOOLS) {
-        let ok = 0, n = 0, err = 0, errN = 0, sds = 0, valid = 0, total = 0, lat = 0, unexpOk = 0, unexpN = 0;
-        for (const c of this.cases) {
-          const st = this.caseStats(c.id, t.id); if (!st) continue;
-          const off = this.caseOk(c, st);
-          n++; if (off === 0) ok++;
-          if (c.kind === "unexpected") { unexpN++; if (off === 0) unexpOk++; }
-          if (c.expected.status === "graded" && st.status === "graded") { err += Math.abs(st.mean - c.expected.score); errN++; }
-          sds += st.sd; lat += st.lat;
-          valid += st.runs.filter((r) => r.valid_json !== false).length; total += st.runs.length;
-        }
+        const rows = this.cases.map((c) => ({ c, st: this.caseStats(c.id, t.id) })).filter((x) => x.st);
+        if (!rows.length) return {};
+        // accuracy counts every single grading, not the average of the repeated runs
+        const runs = rows.flatMap(({ c, st }) => st.runs.map((r) => ({ c, r, ok: this.runOk(c, r) })));
         m[t.id] = {
-          accuracy: n ? ok / n : 0, mae: errN ? err / errN : 0, consistency: n && this.benchRuns > 1 ? sds / n : null,
-          jsonRate: total ? valid / total : 0, robustness: unexpN ? unexpOk / unexpN : 0, avgLatency: n ? lat / n : 0
+          accuracy: share(runs.map((x) => x.ok)),
+          robustness: share(runs.filter((x) => x.c.kind === "unexpected").map((x) => x.ok)),
+          mae: avg(rows.filter((x) => x.c.expected.status === "graded").map(({ c, st }) => Math.abs(st.mean - c.expected.score))),
+          consistency: this.benchRuns > 1 ? avg(rows.map((x) => x.st.sd)) : null,
+          jsonRate: share(runs.map((x) => x.r.valid_json !== false)),
+          avgLatency: median(runs.map((x) => x.r.latency_ms))   // median: waits for the free tier's limit are outliers
         };
       }
       return m;
@@ -736,7 +741,8 @@ function app() {
     },
     heatText(c, tool) {
       const st = this.caseStats(c.id, tool); if (!st) return "–";
-      if (st.status === "rejected_input") return "⊘";
+      const rejected = st.runs.filter((r) => r.status === "rejected_input").length;
+      if (rejected) return rejected === st.runs.length ? "⊘" : `⊘ ${rejected}/${st.runs.length}`;
       return st.mean.toFixed(1) + (st.sd > 0.01 ? " ±" + st.sd.toFixed(1) : "");
     },
     heatTitle(c, tool) {

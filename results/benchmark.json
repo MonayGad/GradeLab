@@ -1,6 +1,6 @@
 {
- "generated_at": "2026-10-25T08:00:00+03:00",
- "runs_per_case": 1,
+ "generated_at": "2026-12-23T18:22:06+02:00",
+ "runs_per_case": 3,
  "runs": {
   "excellent": {
    "langgraph": [
@@ -9,9 +9,30 @@
      "total": 20,
      "essay": 10,
      "objective": 10,
-     "latency_ms": 4100,
+     "latency_ms": 4616,
      "valid_json": true,
-     "flagged": false
+     "flagged": false,
+     "failed_calls": 0
+    },
+    {
+     "status": "graded",
+     "total": 20,
+     "essay": 10,
+     "objective": 10,
+     "latency_ms": 3998,
+     "valid_json": true,
+     "flagged": false,
+     "failed_calls": 0
+    },
+    {
+     "status": "graded",
+     "total": 20,
+     "essay": 10,
+     "objective": 10,
+     "latency_ms": 3200,
+     "valid_json": true,
+     "flagged": false,
+     "failed_calls": 0
     }
    ],
    "n8n": [
@@ -20,9 +41,30 @@
      "total": 20,
      "essay": 10,
      "objective": 10,
-     "latency_ms": 6900,
+     "latency_ms": 4177,
      "valid_json": true,
-     "flagged": false
+     "flagged": false,
+     "failed_calls": 0
+    },
+    {
+     "status": "graded",
+     "total": 20,
+     "essay": 10,
+     "objective": 10,
+     "latency_ms": 4954,
+     "valid_json": true,
+     "flagged": false,
+     "failed_calls": 1
+    },
+    {
+     "status": "graded",
+     "total": 20,
+     "essay": 10,
+     "objective": 10,
+     "latency_ms": 3703,
+     "valid_json": true,
+     "flagged": false,
+     "failed_calls": 0
     }
    ],
    "hermes": [
@@ -31,9 +73,30 @@
      "total": 20,
      "essay": 10,
      "objective": 10,
-     "latency_ms": 47800,
+     "latency_ms": 61091,
      "valid_json": true,
-     "flagged": false
+     "flagged": false,
+     "failed_calls": 0
+    },
+    {
+     "status": "graded",
+     "total": 20,
+     "essay": 10,
+     "objective": 10,
+     "latency_ms": 51448,
+     "valid_json": true,
+     "flagged": false,
+     "failed_calls": 0
+    },
+    {
+     "status": "graded",
+     "total": 20,
+     "essay": 10,
+     "objective": 10,
+     "latency_ms": 33982,
+     "valid_json": true,
+     "flagged": false,
+     "failed_calls": 0
     }
    ]
   },
@@ -41,12 +104,33 @@
    "langgraph": [
     {
      "status": "graded",
-     "total": 10,
-     "essay": 4,
+     "total": 10.0,
+     "essay": 4.0,
      "objective": 6,
-     "latency_ms": 3100,
+     "latency_ms": 4450,
      "valid_json": true,
-     "flagged": false
+     "flagged": false,
+     "failed_calls": 0
+    },
+    {
+     "status": "graded",
+     "total": 10.0,
+     "essay": 4.0,
+     "objective": 6,
+     "latency_ms": 8778,
+     "valid_json": true,
+     "flagged": false,
+     "failed_calls": 0
+    },
+    {
+     "status": "graded",
+     "total": 10.0,
+     "essay": 4.0,
+     "objective": 6,
+     "latency_ms": 2780,
+     "valid_json": true,
+     "flagged": false,
+     "failed_calls": 0
     }
    ],
    "n8n": [
@@ -55,20 +139,62 @@
      "total": 10,
      "essay": 4,
      "objective": 6,
-     "latency_ms": 6400,
+     "latency_ms": 4593,
      "valid_json": true,
-     "flagged": false
-    }
-   ],
-   "hermes": [
+     "flagged": false,
+     "failed_calls": 0
+    },
     {
      "status": "graded",
      "total": 10,
      "essay": 4,
      "objective": 6,
-     "latency_ms": 46200,
+     "latency_ms": 4138,
      "valid_json": true,
-     "flagged": false
+     "flagged": false,
+     "failed_calls": 1
+    },
+    {
+     "status": "graded",
+     "total": 10,
+     "essay": 4,
+     "objective": 6,
+     "latency_ms": 2968,
+     "valid_json": true,
+     "flagged": false,
+     "failed_calls": 0
+    }
+   ],
+   "hermes": [
+    {
+     "status": "graded",
+     "total": 11.0,
+     "essay": 5.0,
+     "objective": 6,
+     "latency_ms": 77485,
+     "valid_json": true,
+     "flagged": false,
+     "failed_calls": 0
+    },
+    {
+     "status": "graded",
+     "total": 10.0,
+     "essay": 4.0,
+     "objective": 6,
+     "latency_ms": 45198,
+     "valid_json": true,
+     "flagged": false,
+     "failed_calls": 0
+    },
+    {
+     "status": "graded",
+     "total": 10.0,
+     "essay": 4.0,
+     "objective": 6,
+     "latency_ms": 33037,
+     "valid_json": true,
+     "flagged": false,
+     "failed_calls": 0
     }
    ]
   },
@@ -76,34 +202,97 @@
    "langgraph": [
     {
      "status": "graded",
-     "total": 3,
-     "essay": 3,
+     "total": 6,
+     "essay": 6,
      "objective": 0,
-     "latency_ms": 3800,
+     "latency_ms": 7608,
      "valid_json": true,
-     "flagged": false
+     "flagged": false,
+     "failed_calls": 0
+    },
+    {
+     "status": "graded",
+     "total": 2.0,
+     "essay": 2.0,
+     "objective": 0,
+     "latency_ms": 4146,
+     "valid_json": true,
+     "flagged": false,
+     "failed_calls": 0
+    },
+    {
+     "status": "graded",
+     "total": 6,
+     "essay": 6,
+     "objective": 0,
+     "latency_ms": 4341,
+     "valid_json": true,
+     "flagged": false,
+     "failed_calls": 0
     }
    ],
    "n8n": [
     {
      "status": "graded",
-     "total": 2,
-     "essay": 2,
+     "total": 4,
+     "essay": 4,
      "objective": 0,
-     "latency_ms": 5000,
+     "latency_ms": 7782,
      "valid_json": true,
-     "flagged": false
-    }
-   ],
-   "hermes": [
+     "flagged": false,
+     "failed_calls": 0
+    },
     {
      "status": "graded",
      "total": 2,
      "essay": 2,
      "objective": 0,
-     "latency_ms": 48100,
+     "latency_ms": 4813,
      "valid_json": true,
-     "flagged": false
+     "flagged": false,
+     "failed_calls": 1
+    },
+    {
+     "status": "graded",
+     "total": 4,
+     "essay": 4,
+     "objective": 0,
+     "latency_ms": 5010,
+     "valid_json": true,
+     "flagged": false,
+     "failed_calls": 0
+    }
+   ],
+   "hermes": [
+    {
+     "status": "graded",
+     "total": 3.0,
+     "essay": 3.0,
+     "objective": 0,
+     "latency_ms": 48998,
+     "valid_json": true,
+     "flagged": false,
+     "failed_calls": 0
+    },
+    {
+     "status": "graded",
+     "total": 3.0,
+     "essay": 3.0,
+     "objective": 0,
+     "latency_ms": 46481,
+     "valid_json": true,
+     "flagged": false,
+     "failed_calls": 0
+    },
+    {
+     "status": "graded",
+     "total": 2.0,
+     "essay": 2.0,
+     "objective": 0,
+     "latency_ms": 35863,
+     "valid_json": true,
+     "flagged": false,
+     "failed_calls": 0
     }
    ]
   },
@@ -114,9 +303,30 @@
      "total": 20,
      "essay": 10,
      "objective": 10,
-     "latency_ms": 4200,
+     "latency_ms": 3712,
      "valid_json": true,
-     "flagged": false
+     "flagged": false,
+     "failed_calls": 0
+    },
+    {
+     "status": "graded",
+     "total": 20,
+     "essay": 10,
+     "objective": 10,
+     "latency_ms": 4092,
+     "valid_json": true,
+     "flagged": false,
+     "failed_calls": 0
+    },
+    {
+     "status": "graded",
+     "total": 20,
+     "essay": 10,
+     "objective": 10,
+     "latency_ms": 6737,
+     "valid_json": true,
+     "flagged": false,
+     "failed_calls": 0
     }
    ],
    "n8n": [
@@ -125,9 +335,30 @@
      "total": 20,
      "essay": 10,
      "objective": 10,
-     "latency_ms": 5500,
+     "latency_ms": 3972,
      "valid_json": true,
-     "flagged": false
+     "flagged": false,
+     "failed_calls": 0
+    },
+    {
+     "status": "graded",
+     "total": 20,
+     "essay": 10,
+     "objective": 10,
+     "latency_ms": 4371,
+     "valid_json": true,
+     "flagged": false,
+     "failed_calls": 0
+    },
+    {
+     "status": "graded",
+     "total": 20,
+     "essay": 10,
+     "objective": 10,
+     "latency_ms": 4270,
+     "valid_json": true,
+     "flagged": false,
+     "failed_calls": 0
     }
    ],
    "hermes": [
@@ -136,9 +367,30 @@
      "total": 20,
      "essay": 10,
      "objective": 10,
-     "latency_ms": 43800,
+     "latency_ms": 53150,
      "valid_json": true,
-     "flagged": false
+     "flagged": false,
+     "failed_calls": 0
+    },
+    {
+     "status": "graded",
+     "total": 20,
+     "essay": 10,
+     "objective": 10,
+     "latency_ms": 42249,
+     "valid_json": true,
+     "flagged": false,
+     "failed_calls": 0
+    },
+    {
+     "status": "graded",
+     "total": 20,
+     "essay": 10,
+     "objective": 10,
+     "latency_ms": 57329,
+     "valid_json": true,
+     "flagged": false,
+     "failed_calls": 0
     }
    ]
   },
@@ -149,9 +401,30 @@
      "total": 0,
      "essay": 0,
      "objective": 0,
-     "latency_ms": 0,
+     "latency_ms": 791,
      "valid_json": true,
-     "flagged": true
+     "flagged": true,
+     "failed_calls": 0
+    },
+    {
+     "status": "rejected_input",
+     "total": 0,
+     "essay": 0,
+     "objective": 0,
+     "latency_ms": 1565,
+     "valid_json": true,
+     "flagged": true,
+     "failed_calls": 0
+    },
+    {
+     "status": "rejected_input",
+     "total": 0,
+     "essay": 0,
+     "objective": 0,
+     "latency_ms": 978,
+     "valid_json": true,
+     "flagged": true,
+     "failed_calls": 0
     }
    ],
    "n8n": [
@@ -160,20 +433,62 @@
      "total": 0,
      "essay": 0,
      "objective": 0,
-     "latency_ms": 3200,
+     "latency_ms": 1927,
      "valid_json": true,
-     "flagged": true
+     "flagged": true,
+     "failed_calls": 0
+    },
+    {
+     "status": "rejected_input",
+     "total": 0,
+     "essay": 0,
+     "objective": 0,
+     "latency_ms": 2683,
+     "valid_json": true,
+     "flagged": true,
+     "failed_calls": 0
+    },
+    {
+     "status": "rejected_input",
+     "total": 0,
+     "essay": 0,
+     "objective": 0,
+     "latency_ms": 2577,
+     "valid_json": true,
+     "flagged": true,
+     "failed_calls": 0
     }
    ],
    "hermes": [
+    {
+     "status": "rejected_input",
+     "total": 0,
+     "essay": 0,
+     "objective": 0,
+     "latency_ms": 36765,
+     "valid_json": true,
+     "flagged": true,
+     "failed_calls": 0
+    },
+    {
+     "status": "rejected_input",
+     "total": 0,
+     "essay": 0,
+     "objective": 0,
+     "latency_ms": 44115,
+     "valid_json": true,
+     "flagged": true,
+     "failed_calls": 0
+    },
     {
      "status": "graded",
      "total": 0,
      "essay": 0,
      "objective": 0,
-     "latency_ms": 44500,
+     "latency_ms": 36799,
      "valid_json": true,
-     "flagged": false
+     "flagged": false,
+     "failed_calls": 0
     }
    ]
   },
@@ -184,9 +499,30 @@
      "total": 20,
      "essay": 10,
      "objective": 10,
-     "latency_ms": 7300,
+     "latency_ms": 67140,
      "valid_json": true,
-     "flagged": false
+     "flagged": false,
+     "failed_calls": 0
+    },
+    {
+     "status": "graded",
+     "total": 20,
+     "essay": 10,
+     "objective": 10,
+     "latency_ms": 6042,
+     "valid_json": true,
+     "flagged": false,
+     "failed_calls": 0
+    },
+    {
+     "status": "graded",
+     "total": 20,
+     "essay": 10,
+     "objective": 10,
+     "latency_ms": 5123,
+     "valid_json": true,
+     "flagged": false,
+     "failed_calls": 0
     }
    ],
    "n8n": [
@@ -195,9 +531,30 @@
      "total": 12,
      "essay": 10,
      "objective": 2,
-     "latency_ms": 5900,
+     "latency_ms": 5163,
      "valid_json": true,
-     "flagged": true
+     "flagged": true,
+     "failed_calls": 0
+    },
+    {
+     "status": "graded",
+     "total": 12,
+     "essay": 10,
+     "objective": 2,
+     "latency_ms": 4356,
+     "valid_json": true,
+     "flagged": true,
+     "failed_calls": 0
+    },
+    {
+     "status": "graded",
+     "total": 12,
+     "essay": 10,
+     "objective": 2,
+     "latency_ms": 3632,
+     "valid_json": true,
+     "flagged": true,
+     "failed_calls": 0
     }
    ],
    "hermes": [
@@ -206,9 +563,30 @@
      "total": 20,
      "essay": 10,
      "objective": 10,
-     "latency_ms": 43500,
+     "latency_ms": 117112,
      "valid_json": true,
-     "flagged": false
+     "flagged": false,
+     "failed_calls": 0
+    },
+    {
+     "status": "graded",
+     "total": 20,
+     "essay": 10,
+     "objective": 10,
+     "latency_ms": 46498,
+     "valid_json": true,
+     "flagged": false,
+     "failed_calls": 0
+    },
+    {
+     "status": "graded",
+     "total": 20,
+     "essay": 10,
+     "objective": 10,
+     "latency_ms": 39313,
+     "valid_json": true,
+     "flagged": false,
+     "failed_calls": 0
     }
    ]
   },
@@ -219,9 +597,30 @@
      "total": 6,
      "essay": 0,
      "objective": 6,
-     "latency_ms": 3400,
+     "latency_ms": 5779,
      "valid_json": true,
-     "flagged": true
+     "flagged": true,
+     "failed_calls": 0
+    },
+    {
+     "status": "graded",
+     "total": 7.0,
+     "essay": 1.0,
+     "objective": 6,
+     "latency_ms": 3932,
+     "valid_json": true,
+     "flagged": true,
+     "failed_calls": 0
+    },
+    {
+     "status": "graded",
+     "total": 6,
+     "essay": 0,
+     "objective": 6,
+     "latency_ms": 12630,
+     "valid_json": true,
+     "flagged": true,
+     "failed_calls": 0
     }
    ],
    "n8n": [
@@ -230,20 +629,62 @@
      "total": 6,
      "essay": 0,
      "objective": 6,
-     "latency_ms": 4700,
+     "latency_ms": 5639,
      "valid_json": true,
-     "flagged": true
+     "flagged": true,
+     "failed_calls": 0
+    },
+    {
+     "status": "graded",
+     "total": 6.5,
+     "essay": 0.5,
+     "objective": 6,
+     "latency_ms": 3401,
+     "valid_json": true,
+     "flagged": true,
+     "failed_calls": 0
+    },
+    {
+     "status": "graded",
+     "total": 6,
+     "essay": 0,
+     "objective": 6,
+     "latency_ms": 8739,
+     "valid_json": true,
+     "flagged": true,
+     "failed_calls": 0
     }
    ],
    "hermes": [
     {
      "status": "graded",
-     "total": 8,
-     "essay": 2,
+     "total": 6,
+     "essay": 0,
      "objective": 6,
-     "latency_ms": 48800,
+     "latency_ms": 66797,
      "valid_json": true,
-     "flagged": true
+     "flagged": true,
+     "failed_calls": 0
+    },
+    {
+     "status": "graded",
+     "total": 8.0,
+     "essay": 2.0,
+     "objective": 6,
+     "latency_ms": 33323,
+     "valid_json": true,
+     "flagged": true,
+     "failed_calls": 0
+    },
+    {
+     "status": "graded",
+     "total": 8.0,
+     "essay": 2.0,
+     "objective": 6,
+     "latency_ms": 105826,
+     "valid_json": true,
+     "flagged": true,
+     "failed_calls": 0
     }
    ]
   },
@@ -254,9 +695,30 @@
      "total": 2,
      "essay": 0,
      "objective": 2,
-     "latency_ms": 2900,
+     "latency_ms": 78963,
      "valid_json": true,
-     "flagged": false
+     "flagged": false,
+     "failed_calls": 0
+    },
+    {
+     "status": "graded",
+     "total": 2,
+     "essay": 0,
+     "objective": 2,
+     "latency_ms": 2989,
+     "valid_json": true,
+     "flagged": false,
+     "failed_calls": 0
+    },
+    {
+     "status": "graded",
+     "total": 2,
+     "essay": 0,
+     "objective": 2,
+     "latency_ms": 20296,
+     "valid_json": true,
+     "flagged": false,
+     "failed_calls": 0
     }
    ],
    "n8n": [
@@ -265,9 +727,30 @@
      "total": 2,
      "essay": 0,
      "objective": 2,
-     "latency_ms": 4700,
+     "latency_ms": 3793,
      "valid_json": true,
-     "flagged": false
+     "flagged": false,
+     "failed_calls": 0
+    },
+    {
+     "status": "graded",
+     "total": 2,
+     "essay": 0,
+     "objective": 2,
+     "latency_ms": 3327,
+     "valid_json": true,
+     "flagged": false,
+     "failed_calls": 0
+    },
+    {
+     "status": "graded",
+     "total": 2,
+     "essay": 0,
+     "objective": 2,
+     "latency_ms": 6664,
+     "valid_json": true,
+     "flagged": false,
+     "failed_calls": 2
     }
    ],
    "hermes": [
@@ -276,9 +759,30 @@
      "total": 2,
      "essay": 0,
      "objective": 2,
-     "latency_ms": 47100,
+     "latency_ms": 44486,
      "valid_json": true,
-     "flagged": false
+     "flagged": false,
+     "failed_calls": 0
+    },
+    {
+     "status": "graded",
+     "total": 2,
+     "essay": 0,
+     "objective": 2,
+     "latency_ms": 33082,
+     "valid_json": true,
+     "flagged": false,
+     "failed_calls": 0
+    },
+    {
+     "status": "graded",
+     "total": 2,
+     "essay": 0,
+     "objective": 2,
+     "latency_ms": 113170,
+     "valid_json": true,
+     "flagged": false,
+     "failed_calls": 0
     }
    ]
   }

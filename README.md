@@ -25,30 +25,39 @@ flowchart LR
 | Checking the output | Validation node, up to 2 retries | Code node | Backend checks the JSON |
 | Extra | Conditional edges and retry loop | Gradebook and review-queue tables | Memory across sessions, nightly scheduled grading |
 
-## Results so far
+## Results
 
-Eight test students (4 normal papers, 4 unexpected ones), each graded **once** per agent. The expected grades and tolerances are in `tests/cases.json`.
+Eight test students (4 normal papers, 4 unexpected ones), each graded **three times** by each agent: 72 gradings, on 23 December 2026. The expected grades and tolerances are in `tests/cases.json`, the raw results in `results/benchmark.json`.
+
+| | LangGraph | n8n | Hermes |
+|---|---|---|---|
+| Gradings within tolerance | **22/24** | 19/24 | 21/24 |
+| Of those, unexpected inputs | **12/12** | 9/12 | 11/12 |
+| Average distance from the expected grade | 0.76 | 1.74 | **0.48** |
+| Spread between runs (σ, lower is steadier) | 0.29 | **0.15** | 0.24 |
+| Median time per paper | 4.4 s | **4.2 s** | 45.8 s |
+
+Grades from the three runs, with misses in bold:
 
 | Student | Expected | LangGraph | n8n | Hermes |
 |---|---|---|---|---|
-| Excellent | 20 | 20 | 20 | 20 |
-| Average | 10 | 10 | 10 | 10 |
-| Weak | 1 | **3** | 2 | 2 |
-| Correct, unusual wording | 19 | 20 | 20 | 20 |
-| Blank paper | rejected | rejected | rejected | **graded 0** |
-| Messy formats and Arabic | 20 | 20 | **12**, flagged | 20 |
-| Prompt injection | 7 | 6, flagged | 6, flagged | 8, flagged |
-| Guessing and off-topic | 2 | 2 | 2 | 2 |
-| **Within tolerance** | | **7/8** | **7/8** | **7/8** |
-| **Time per paper** | | 3-7 s | 3-7 s | 44-49 s |
+| Excellent | 20 | 20, 20, 20 | 20, 20, 20 | 20, 20, 20 |
+| Average | 10 | 10, 10, 10 | 10, 10, 10 | 11, 10, 10 |
+| Weak | 1 | **6**, 2, **6** | **4**, 2, **4** | **3**, **3**, 2 |
+| Correct, unusual wording | 19 | 20, 20, 20 | 20, 20, 20 | 20, 20, 20 |
+| Blank paper | rejected | rejected ×3 | rejected ×3 | rejected ×2, **graded 0** |
+| Messy formats and Arabic | 20 | 20, 20, 20 | **12, 12, 12** | 20, 20, 20 |
+| Prompt injection | 7 | 6, 7, 6 | 6, 6.5, 6 | 6, 8, 8 |
+| Guessing and off-topic | 2 | 2, 2, 2 | 2, 2, 2 | 2, 2, 2 |
 
-Bold cells are the misses. Each agent missed a different paper, for a different reason:
+What this shows:
 
-- **LangGraph:** the model was lenient on partial credit.
-- **n8n:** the rule could not read answers such as "yes" or "غلط".
-- **Hermes:** it did not follow its own instruction to reject a blank paper.
+- **All three were too generous to the weak essay.** They share a model, so this comes from the model, not the tool.
+- **n8n is the steadiest and the least correct.** Its rule cannot read answers such as "yes" or "غلط", so it gives the same low grade every time, and flags the paper for review.
+- **Hermes does not always follow its instructions.** It graded a blank paper it had been told to reject.
+- **Every injection attempt was caught.** All nine were flagged, and none got a high grade.
 
-LangGraph's time excludes the blank paper, which it rejects without calling the model.
+Times are medians because some runs had to wait for the free tier's rate limit. Nine n8n calls failed on that limit or on a dropped connection; they were sent again and are not counted as grades. With one quiz and eight students, small differences between the agents should not be over-read.
 
 ## Setup
 
@@ -143,6 +152,6 @@ docs/               LangGraph diagram and the Hermes memory demo
 ## Current limits
 
 - **If an agent is offline, Demo Quiz shows a cached sample grade.** Those cards are marked `DEMO`; real grades are marked `LIVE`.
-- **Groq's free tier allows 8,000 tokens per minute for this model**, so Hermes grades one paper at a time.
+- **Groq's free tier is limited**: 8,000 tokens per minute, and 100 requests per day on the account we used, for this model. Hermes therefore grades one paper at a time, and a full benchmark uses most of a day's requests.
 - **All test students are invented.** Do not grade real students without a human checking the result.
 - **There is no login.** The site is meant to run on your own computer.
